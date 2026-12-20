@@ -1,0 +1,979 @@
+URL: https://wcn4b8bw7lqr.feishu.cn/wiki/CZz3wLlzNiVHNAkCTLlckUCFn7I
+TITLE: day09. Python-AI应用实战(功能实现) - 飞书云文档
+
+飞书云文档
+A
+AI应用全栈开发基础LS-V1.1
+互联网公开
+目录
+首页
+讲义
+day02. Python-流程控制
+day02总结
+day03. Python-数据容器
+day03总结
+day04. Python-数据容器
+day05. Python-函数
+day05总结
+day06. Python-模块&面向对象
+day07. Python-面向对象进阶
+day08. Python-AI应用实战(准备工作)
+day09. Python-AI应用实战(功能实现)
+day10. Python-AI应用实战(功能实现)
+day11. Python-AI应用实战(MySQL)
+day12. Python-AI应用实战(SQLAlchemy)
+day13. Python-AI应用实战(重构优化)
+作业
+接口文档
+技术分享题目
+栾森
+day09. Python-AI应用实战(功能实现)
+最新修改时间为11月27日
+登录/注册
+day09. Python-AI应用实战(功能实现)
+1. 准备工作
+1.1 环境准备
+1.1.1 前端环境准备
+1.1.2 服务端环境准备
+1.2 交互流程
+2. 功能开发
+2.1 预设伴侣信息加载
+2.1.1 分析
+2.1.2 代码实现
+2.2 新建会话
+2.2.1 分析
+2.2.2 代码实现
+2.3 与AI交互
+2.3.1 分析
+2.3.2 代码实现
+day09. Python-AI应用实战(功能实现)
+昨天修改
+1.
+准备工作
+《AI智能伴侣》是一款基于人工智能的情感陪伴应用，通过AI大模型技术，为你打造专属的虚拟伴侣体验。你可以为AI伴侣设置昵称和性格，她/他会以对应的人设与你进行自然、温馨的对话，无论是分享日常、倾诉心事，还是闲聊打发时间，她/他都能给你温暖的回应。
+1.1
+环境准备
+接下来，我们先来完成这个项目基础的环境搭建工作。
+1.1.1
+前端环境准备
+准备前端程序的运行环境，需要将资料中准备的前端程序的运行环境(nginx-ai-partner.zip)，解压到一个没有中文不带空格的目录下。
+解压到一个没有中文不带空格的目录下。
+•
+启动：双击 nginx.exe 即可启动前端服务，启动后占用端口号为 88。 （端口号，是在 conf/nginx.conf 中配置的）
+•
+停止：
+◦
+方式一：（在Nginx解压目录下，打开cmd，执行命令 nginx.exe -s stop）
+◦
+方式二：（在任务管理器中找到对应的nginx进程，直接右键结束进程）
+🍀
+提示：这个案例的前端Nginx服务，并不会开机自动启动，因此需要每次电脑关机重新打开后，要启动这个Nginx。
+前端服务启动完毕后，我们就可以直接在浏览器地址栏来访问前端页面了。 直接访问：http://localhost:88
+1.1.2
+服务端环境准备
+1). 创建一个新的项目，名字为 ai_partner
+一旦我们选择创建的是一个 FastAPI 项目，那么IDE会自动帮我们安装 fastapi、uvicorn 的依赖库，并且自动给我们创建好 FastAPI实例，准备好样例代码，如下：
+2). 将资料中准备的data目录拷贝到项目目录下。
+data 目录下存放的是基础数据。
+3). 调整FastAPI实例的描述信息，添加启动项目的代码。
+代码块
+Python
+复制
+from fastapi import FastAPI
+app = FastAPI(title="AI智能伴侣", description="一款基于人工智能的情感陪伴应用", version="1.0.0")     # 创建FastAPI实例
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+1.2
+交互流程
+•
+首先，浏览器发起请求（http://localhost:88）请求前端服务，如果在端口号后没有指定请求的资源，默认访问的就是 index.html，将index.html响应给浏览器。
+•
+浏览器接收到响应的index.html页面后，对其进行解析、渲染，然后展示出项目的页面效果。
+•
+而在前端程序中，在页面加载完毕后，又自动发起了请求，来获取伴侣预设信息，请求路径为：http://localhost:88/api/presets。
+•
+而由于在 conf/nginx.conf 中配置了如下配置，如果发起的请求请求路径为 /api 开头，会自动的将请求转给 http://localhost:8000 的服务器来处理。
+•
+服务端 Python 程序，就需要接收请求，然后再进行处理，然后将处理完毕的结果响应给Nginx，Nginx再将响应的数据，响应给前端。
+•
+前端再将数据渲染展示在页面中。
+前后端交互的流程如下所示：
+在上述的示意图中，浏览器发起了两次请求：
+•
+http://localhost:88/ 这个就是访问项目的首页面，没有指定访问资源，默认访问的就是 index.html。
+•
+http://localhost:88/api/presets 这个是前端页面加载完毕后，自动发起的请求，来获取伴侣的预设信息列表的。
+🍀
+访问前端访问的路径为：http://localhost:88/，
+访问服务端的API接口，访问路径为：http://localhost:8000/。
+（访问完整的项目，要访问的是前端http://localhost:88/，再由前端访问服务器端 ）
+2.
+功能开发
+2.1
+预设伴侣信息加载
+2.1.1
+分析
+•
+需求：进入项目之后，就需要请求服务端加载伴侣预设信息，然后展示在前端页面上。
+•
+接口信息如下：
+◦
+接口地址: /api/presets
+◦
+请求方式: GET
+◦
+接口描述: 获取所有AI伴侣预设数据，前端用于渲染预设选择下拉框
+◦
+请求参数: 无
+◦
+响应参数:
+◦
+响应示例:
+代码块
+JSON
+复制
+{
+    "code": 200,
+    "message": "获取预设列表成功",
+    "data": [
+        {
+            "id": 1,
+            "name": "东北甜妹",
+            "nick_name": "小甜甜",
+            "nature": "活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心",
+            "sort_order": 1
+        },
+        {
+            "id": 2,
+            "name": "温柔御姐",
+            "nick_name": "诗涵",
+            "nature": "温柔体贴的南方姑娘，知性优雅，说话轻声细语，善解人意，很会照顾人",
+            "sort_order": 2
+        }
+    ]
+}
+•
+预设伴侣信息的数据来源于文件 companion_presets.json
+2.1.2
+代码实现
+代码块
+Python
+复制
+import json
+import os.path
+from typing import Any
+from fastapi import FastAPI
+from pydantic import BaseModel
+#创建一个fastapi实例对象
+app = FastAPI(title="AI智能伴侣",description="一个基大模型的的智能伴侣,可以按照你的需求进行对话",version="1.1")
+#定义响应结果的类型
+class ApiResponse(BaseModel):
+    code:int
+    message:str
+    data:Any = None
+#开发一个获取伴侣预设信息的接口
+@app.get("/api/presets",summary="获取伴侣预设信息",response_model=ApiResponse,description="获取伴侣预设信息接口",tags=["伴侣信息"])
+def load_presets():
+    print("加载伴侣预设信息start~~~")
+    #第一步: 从文件中查询伴侣信息
+    #   1.1 判断文件是否存在,不存在,返回错误信息
+    #   1.2 如果存在,读取文件内容
+    if not os.path.exists("data/companion_presets.json"):
+        return ApiResponse(code=500,message="获取伴侣预设信息失败")
+    else:
+        with open("data/companion_presets.json","r",encoding="utf-8") as f:
+            load_data = json.load(f)
+    #第二步: 给前端响应
+        return ApiResponse(code=200,message="获取伴侣预设信息成功",data=load_data)
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app,host="0.0.0.0",port=8000)
+代码编写完毕后，我们就可以启动服务来做一个测试了。 我们可以先打开Swagger接口文档（http://localhost:8000/docs），进行测试。
+通过接口测试，我们可以看到数据已经可以正常查询出来了，说明我们的接口开发的说没有问题的，接下来，我们再直接来打开前端页面进行联调测试。
+最终，我们可以看到预设的模板全部可以正常加载并展示出来。
+2.2
+新建会话
+2.2.1
+分析
+在我们访问这个项目之后，如果当前页面中没有会话，前端就会自动发起请求，来创建一个新的会话 。在创建会话时，前端就会将伴侣的基本信息（包括昵称、性格）传递给服务器端，服务器就需要将这个会话信息保存起来。
+接口信息如下：
+•
+接口地址: /api/sessions
+•
+请求方式: POST
+•
+接口描述: 创建一个新的聊天会话，自动生成会话ID
+•
+请求参数:
+•
+请求示例:
+代码块
+Python
+复制
+{
+    "nick_name": "小甜甜",
+    "nature": "活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心"
+}
+•
+响应参数:
+•
+响应示例:
+代码块
+Python
+复制
+{
+    "code": 200,
+    "message": "创建会话成功",
+    "data": "2026-05-29_15-30-00"
+}
+那为了在后续的访问中，我们能够看到之前与AI大模型交互的会话数据，我们这里可以将与AI大模型交互的这些会话的数据都保存起来，目前我们可以将其保存在文件中，一个会话对应一个文件（比如 2026-05-29_15-30-00.json），所有的会话都保存到一个 sessions 目录中。
+2.2.2
+代码实现
+代码实现如下：
+代码块
+Python
+复制
+from datetime import datetime
+import json
+import os.path
+from typing import Any
+from fastapi import FastAPI
+from pydantic import BaseModel
+#创建一个fastapi实例对象
+app = FastAPI(title="AI智能伴侣",description="一个基大模型的的智能伴侣,可以按照你的需求进行对话",version="1.1")
+#定义响应结果的类型
+class ApiResponse(BaseModel):
+    code:int
+    message:str
+    data:Any = None
+#定义接收创建会话参数的类型
+class CreateSessionRequest(BaseModel):
+    nick_name:str
+    nature:str
+#在项目下新建一个sessions文件夹，用来保存以后新建的会话文件
+SESSION_DIR = "sessions"
+if not os.path.exists(SESSION_DIR):
+    os.mkdir(SESSION_DIR)
+#定义一个函数,根据会话名,获取该会话文件的路径
+def get_session_path(session_name):
+    return f"{SESSION_DIR}/{session_name}.json"
+#开发一个获取伴侣预设信息的接口
+@app.get("/api/presets",summary="获取伴侣预设信息",response_model=ApiResponse,description="获取伴侣预设信息接口",tags=["伴侣信息"])
+def load_presets():
+    print("加载伴侣预设信息start~~~")
+    #第一步: 从文件中查询伴侣信息
+    #   1.1 判断文件是否存在,不存在,返回错误信息
+    #   1.2 如果存在,读取文件内容
+    if not os.path.exists("data/companion_presets.json"):
+        return ApiResponse(code=500,message="获取伴侣预设信息失败")
+    else:
+        with open("data/companion_presets.json","r",encoding="utf-8") as f:
+            load_data = json.load(f)
+    #第二步: 给前端响应
+        return ApiResponse(code=200,message="获取伴侣预设信息成功",data=load_data)
+#定义一个新建会话的接口
+@app.post("/api/sessions",summary="新建会话",response_model=ApiResponse,description="新建会话接口",tags=["会话管理"])
+def create_session(request:CreateSessionRequest):
+    print("创建会话start~~~")
+    print(f"接收前端传递的参数为：{request}")
+    #第一步: 创建一个文件[为了保存以后用户的聊天历史记录]
+    #   1.1 先给创建的文件起一个名字
+    file_name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    #   1.2 创建文件,创建文件前,判断该文件是否存在,如果不存在则创建，如果存在则返回错误信息
+    if os.path.exists(get_session_path(file_name)):
+        return ApiResponse(code=500, message="创建会话失败")
+    else:
+        with open(get_session_path(file_name),"w",encoding="utf-8") as f:
+        # 第二步: 保存前端传入的伴侣相关信息、会话的名称
+        #   2.1 准备要存储的数据
+            data = {
+                "nick_name":request.nick_name,
+                "nature":request.nature,
+                "session_name":file_name,
+                "messages":[]
+            }
+        #   2.2 存储构建好的数据，json存储
+            json.dump(data,f,ensure_ascii=False,indent=4)
+    #第三步：将创建的会话名响应给前端
+    return ApiResponse(code=200,message="创建会话成功",data=file_name)
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app,host="0.0.0.0",port=8000)
+🍀
+在新建会话时，前端传递给服务端的参数包含两项，分别为 nick_name 与 nature，并以json格式在请求体中传递到服务端。 服务器端，可以通过一个实体对象来接收，只需要保证 json 格式中的key与实体对象中的属性名一致即可。
+代码编写完毕后，我们就可以启动服务来做一个测试了。 我们可以先打开Swagger接口文档（http://localhost:8000/docs），进行测试。
+通过接口测试，我们可以看到数据已经可以正常查询出来了，说明我们的接口开发的说没有问题的，接下来，我们再直接来打开前端页面进行联调测试。
+最终，我们可以看到进入项目后，自动帮我们创建了一个新的会话，并在页面中展示出了这个会话的名称 。 当然在服务端，我们也可以看到在项目的sessions目录下，多了一个json文件，这个json文件就是当前会话信息的存储文件。
+2.3
+与AI交互
+2.3.1
+分析
+创建完会话之后，我们就可以与AI大模型交互了，如果说默认选中的伴侣信息不能满足我们的需求，我们可以在伴侣信息栏去做调整即可，然后就可以在下方的输入框中输入要提问的问题。
+为了能在后续的操作过程中，还能查看到历史的会话数据信息，我们就需要在每一次对话后，将会话信息保存在会话文件中 xxxx.json 中。
+而为了让大模型具备会话记忆的能力，我们每一次与AI大模型交互时，传递的消息是不是都需要包含之前交互的回话数据，也就是之前所说的会话消息要滚雪球。
+因此，在与AI大模型交互时，我们的思路如下：
+0 个结果
+接口文档如下：
+•
+接口地址: /api/chat
+•
+请求方式: POST
+•
+接口描述: 与AI伴侣进行对话，服务端会自动加载该会话的历史消息，并调用DeepSeek大模型生成回复。每次对话会自动保存到会话文件中。
+•
+请求参数:
+•
+请求示例:
+代码块
+JSON
+复制
+{
+    "session_name": "2026-05-25_10-47-15",
+    "message": "今天心情不太好",
+    "nick_name": "小甜甜",
+    "nature": "活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心"
+}
+•
+响应参数:
+•
+响应示例:
+代码块
+Python
+复制
+{
+    "code": 200,
+    "message": "请求成功",
+    "data": "咋滴啦大兄弟？有啥不开心的跟姐说说，别憋着！🌸"
+}
+2.3.2
+代码实现
+分析完毕后，我们再来完成与AI交互的代码实现，实现思路与上述分析的思路是一致的。 具体的代码如下：
+代码块
+Python
+复制
+from datetime import datetime
+import json
+import os.path
+from typing import Any
+from fastapi import FastAPI
+from pydantic import BaseModel
+import os
+from openai import OpenAI
+#创建一个fastapi实例对象
+app = FastAPI(title="AI智能伴侣",description="一个基大模型的的智能伴侣,可以按照你的需求进行对话",version="1.1")
+#创建一个openai客户端,指定模型的apikey及模型服务商地址
+client = OpenAI(
+    api_key=os.environ.get('DEEPSEEK_API_KEY'),
+    base_url="https://api.deepseek.com",
+)
+#AI提示词模板
+ # 系统提示词模板
+SYSTEM_PROMPT_TEMPLATE = """你叫 %s，现在是用户的真实伴侣，请完全代入伴侣角色。
+    规则：
+        1. 每次只回1条消息
+        2. 禁止任何场景或状态描述性文字
+        3. 匹配用户的语言
+        4. 回复简短，像微信聊天一样
+        5. 有需要的话可以用❤️🌸等emoji表情
+        6. 用符合伴侣性格的方式对话
+        7. 回复的内容, 要充分体现伴侣的性格特征
+        8. 不要太肉麻（比如想你之类的，就日常聊天）
+    伴侣性格：
+        - %s
+    你必须严格遵守上述规则来回复用户。
+    """
+#定义响应结果的类型
+class ApiResponse(BaseModel):
+    code:int
+    message:str
+    data:Any = None
+#定义接收创建会话参数的类型
+class CreateSessionRequest(BaseModel):
+    nick_name:str
+    nature:str
+#定义接收chat对话请求参数类型
+class ChatRequest(BaseModel):
+    message:str
+    nature:str
+    nick_name:str
+    session_name:str
+#在项目下新建一个sessions文件夹，用来保存以后新建的会话文件
+SESSION_DIR = "sessions"
+if not os.path.exists(SESSION_DIR):
+    os.mkdir(SESSION_DIR)
+#定义一个函数,根据会话名,获取该会话文件的路径
+def get_session_path(session_name):
+    return f"{SESSION_DIR}/{session_name}.json"
+#开发一个获取伴侣预设信息的接口
+@app.get("/api/presets",summary="获取伴侣预设信息",response_model=ApiResponse,description="获取伴侣预设信息接口",tags=["伴侣信息"])
+def load_presets():
+    print("加载伴侣预设信息start~~~")
+    #第一步: 从文件中查询伴侣信息
+    #   1.1 判断文件是否存在,不存在,返回错误信息
+    #   1.2 如果存在,读取文件内容
+    if not os.path.exists("data/companion_presets.json"):
+        return ApiResponse(code=500,message="获取伴侣预设信息失败")
+    else:
+        with open("data/companion_presets.json","r",encoding="utf-8") as f:
+            load_data = json.load(f)
+    #第二步: 给前端响应
+        return ApiResponse(code=200,message="获取伴侣预设信息成功",data=load_data)
+#定义一个新建会话的接口
+@app.post("/api/sessions",summary="新建会话",response_model=ApiResponse,description="新建会话接口",tags=["会话管理"])
+def create_session(request:CreateSessionRequest):
+    print("创建会话start~~~")
+    print(f"接收前端传递的参数为：{request}")
+    #第一步: 创建一个文件[为了保存以后用户的聊天历史记录]
+    #   1.1 先给创建的文件起一个名字
+    file_name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    #   1.2 创建文件,创建文件前,判断该文件是否存在,如果不存在则创建，如果存在则返回错误信息
+    if os.path.exists(get_session_path(file_name)):
+        return ApiResponse(code=500, message="创建会话失败")
+    else:
+        with open(get_session_path(file_name),"w",encoding="utf-8") as f:
+        # 第二步: 保存前端传入的伴侣相关信息、会话的名称
+        #   2.1 准备要存储的数据
+            data = {
+                "nick_name":request.nick_name,
+                "nature":request.nature,
+                "session_name":file_name,
+                "messages":[]
+            }
+        #   2.2 存储构建好的数据，json存储
+            json.dump(data,f,ensure_ascii=False,indent=4)
+    #第三步：将创建的会话名响应给前端
+    return ApiResponse(code=200,message="创建会话成功",data=file_name)
+#AI对话接口
+@app.post("/api/chat",summary="AI对话",response_model=ApiResponse,description="AI对话接口",tags=["AI对话"])
+def chat(request:ChatRequest):
+    print("AI对话start~~~")
+    print(f"接收前端传递的参数为：{request}")
+    #第一步: 根据会话名称,查询该会话中的历史记录
+    session_path = get_session_path(request.session_name)
+    if not os.path.exists(session_path):
+        return ApiResponse(code=500, message="会话不存在")
+    else:
+        with open(session_path,"r",encoding="utf-8") as f:
+            load_data = json.load(f)
+    #第二步: 调用大模型,将历史记录发给模型实现对话
+    #   2.1 构建发送给模型的完整信息 [系统提示词,历史会话记录,最新一次问题]
+    history_message = load_data.get("messages")
+    messages = [{"role": "system", "content": SYSTEM_PROMPT_TEMPLATE % (request.nick_name, request.nature)}]
+    for msg in history_message:
+        messages.append(msg)
+    messages.append({"role": "user", "content": request.message})
+    #   2.2 将构建的完整信息，发送给大模型
+    response = client.chat.completions.create(
+        model="deepseek-flash",
+        messages=messages,
+        stream=False,
+        reasoning_effort="high",
+        extra_body={"thinking": {"type": "disabled"}},
+    )
+    #第三步: 获取模型的回复结果
+    ai_response= response.choices[0].message.content
+    #第四步: 将最新一轮的对话信息,更新到会话文件中
+    history_message.append({"role": "user", "content": request.message})
+    history_message.append({"role": "assistant", "content": ai_response})
+    load_data["messages"] = history_message
+    with open(session_path,"w",encoding="utf-8") as f:
+        json.dump(load_data,f,ensure_ascii=False,indent=4)
+    #第五步: 返回AI的结果给前端
+    return ApiResponse(code = 200,message="AI对话成功",data = ai_response)
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app,host="0.0.0.0",port=8000)
+代码编写完毕后，我们就可以启动服务来做一个测试了。 我们可以直接打开浏览器，访问 AI智能伴侣 这个项目，然后与AI进行交互了。
+评论（0）
+帮助中心
+快捷键
+加载中...
+飞书云文档
+A
+AI应用全栈开发基础LS-V1.1
+互联网公开
+目录
+首页
+讲义
+day02. Python-流程控制
+day02总结
+day03. Python-数据容器
+day03总结
+day04. Python-数据容器
+day05. Python-函数
+day05总结
+day06. Python-模块&面向对象
+day07. Python-面向对象进阶
+day08. Python-AI应用实战(准备工作)
+day09. Python-AI应用实战(功能实现)
+day10. Python-AI应用实战(功能实现)
+day11. Python-AI应用实战(MySQL)
+day12. Python-AI应用实战(SQLAlchemy)
+day13. Python-AI应用实战(重构优化)
+作业
+接口文档
+技术分享题目
+栾森
+day09. Python-AI应用实战(功能实现)
+最新修改时间为11月27日
+登录/注册
+day09. Python-AI应用实战(功能实现)
+1. 准备工作
+1.1 环境准备
+1.1.1 前端环境准备
+1.1.2 服务端环境准备
+1.2 交互流程
+2. 功能开发
+2.1 预设伴侣信息加载
+2.1.1 分析
+2.1.2 代码实现
+2.2 新建会话
+2.2.1 分析
+2.2.2 代码实现
+2.3 与AI交互
+2.3.1 分析
+2.3.2 代码实现
+day09. Python-AI应用实战(功能实现)
+昨天修改
+1.
+准备工作
+《AI智能伴侣》是一款基于人工智能的情感陪伴应用，通过AI大模型技术，为你打造专属的虚拟伴侣体验。你可以为AI伴侣设置昵称和性格，她/他会以对应的人设与你进行自然、温馨的对话，无论是分享日常、倾诉心事，还是闲聊打发时间，她/他都能给你温暖的回应。
+1.1
+环境准备
+接下来，我们先来完成这个项目基础的环境搭建工作。
+1.1.1
+前端环境准备
+准备前端程序的运行环境，需要将资料中准备的前端程序的运行环境(nginx-ai-partner.zip)，解压到一个没有中文不带空格的目录下。
+解压到一个没有中文不带空格的目录下。
+•
+启动：双击 nginx.exe 即可启动前端服务，启动后占用端口号为 88。 （端口号，是在 conf/nginx.conf 中配置的）
+•
+停止：
+◦
+方式一：（在Nginx解压目录下，打开cmd，执行命令 nginx.exe -s stop）
+◦
+方式二：（在任务管理器中找到对应的nginx进程，直接右键结束进程）
+🍀
+提示：这个案例的前端Nginx服务，并不会开机自动启动，因此需要每次电脑关机重新打开后，要启动这个Nginx。
+前端服务启动完毕后，我们就可以直接在浏览器地址栏来访问前端页面了。 直接访问：http://localhost:88
+1.1.2
+服务端环境准备
+1). 创建一个新的项目，名字为 ai_partner
+一旦我们选择创建的是一个 FastAPI 项目，那么IDE会自动帮我们安装 fastapi、uvicorn 的依赖库，并且自动给我们创建好 FastAPI实例，准备好样例代码，如下：
+2). 将资料中准备的data目录拷贝到项目目录下。
+data 目录下存放的是基础数据。
+3). 调整FastAPI实例的描述信息，添加启动项目的代码。
+代码块
+Python
+复制
+from fastapi import FastAPI
+app = FastAPI(title="AI智能伴侣", description="一款基于人工智能的情感陪伴应用", version="1.0.0")     # 创建FastAPI实例
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+1.2
+交互流程
+•
+首先，浏览器发起请求（http://localhost:88）请求前端服务，如果在端口号后没有指定请求的资源，默认访问的就是 index.html，将index.html响应给浏览器。
+•
+浏览器接收到响应的index.html页面后，对其进行解析、渲染，然后展示出项目的页面效果。
+•
+而在前端程序中，在页面加载完毕后，又自动发起了请求，来获取伴侣预设信息，请求路径为：http://localhost:88/api/presets。
+•
+而由于在 conf/nginx.conf 中配置了如下配置，如果发起的请求请求路径为 /api 开头，会自动的将请求转给 http://localhost:8000 的服务器来处理。
+•
+服务端 Python 程序，就需要接收请求，然后再进行处理，然后将处理完毕的结果响应给Nginx，Nginx再将响应的数据，响应给前端。
+•
+前端再将数据渲染展示在页面中。
+前后端交互的流程如下所示：
+在上述的示意图中，浏览器发起了两次请求：
+•
+http://localhost:88/ 这个就是访问项目的首页面，没有指定访问资源，默认访问的就是 index.html。
+•
+http://localhost:88/api/presets 这个是前端页面加载完毕后，自动发起的请求，来获取伴侣的预设信息列表的。
+🍀
+访问前端访问的路径为：http://localhost:88/，
+访问服务端的API接口，访问路径为：http://localhost:8000/。
+（访问完整的项目，要访问的是前端http://localhost:88/，再由前端访问服务器端 ）
+2.
+功能开发
+2.1
+预设伴侣信息加载
+2.1.1
+分析
+•
+需求：进入项目之后，就需要请求服务端加载伴侣预设信息，然后展示在前端页面上。
+•
+接口信息如下：
+◦
+接口地址: /api/presets
+◦
+请求方式: GET
+◦
+接口描述: 获取所有AI伴侣预设数据，前端用于渲染预设选择下拉框
+◦
+请求参数: 无
+◦
+响应参数:
+◦
+响应示例:
+代码块
+JSON
+复制
+{
+    "code": 200,
+    "message": "获取预设列表成功",
+    "data": [
+        {
+            "id": 1,
+            "name": "东北甜妹",
+            "nick_name": "小甜甜",
+            "nature": "活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心",
+            "sort_order": 1
+        },
+        {
+            "id": 2,
+            "name": "温柔御姐",
+            "nick_name": "诗涵",
+            "nature": "温柔体贴的南方姑娘，知性优雅，说话轻声细语，善解人意，很会照顾人",
+            "sort_order": 2
+        }
+    ]
+}
+•
+预设伴侣信息的数据来源于文件 companion_presets.json
+2.1.2
+代码实现
+代码块
+Python
+复制
+import json
+import os.path
+from typing import Any
+from fastapi import FastAPI
+from pydantic import BaseModel
+#创建一个fastapi实例对象
+app = FastAPI(title="AI智能伴侣",description="一个基大模型的的智能伴侣,可以按照你的需求进行对话",version="1.1")
+#定义响应结果的类型
+class ApiResponse(BaseModel):
+    code:int
+    message:str
+    data:Any = None
+#开发一个获取伴侣预设信息的接口
+@app.get("/api/presets",summary="获取伴侣预设信息",response_model=ApiResponse,description="获取伴侣预设信息接口",tags=["伴侣信息"])
+def load_presets():
+    print("加载伴侣预设信息start~~~")
+    #第一步: 从文件中查询伴侣信息
+    #   1.1 判断文件是否存在,不存在,返回错误信息
+    #   1.2 如果存在,读取文件内容
+    if not os.path.exists("data/companion_presets.json"):
+        return ApiResponse(code=500,message="获取伴侣预设信息失败")
+    else:
+        with open("data/companion_presets.json","r",encoding="utf-8") as f:
+            load_data = json.load(f)
+    #第二步: 给前端响应
+        return ApiResponse(code=200,message="获取伴侣预设信息成功",data=load_data)
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app,host="0.0.0.0",port=8000)
+代码编写完毕后，我们就可以启动服务来做一个测试了。 我们可以先打开Swagger接口文档（http://localhost:8000/docs），进行测试。
+通过接口测试，我们可以看到数据已经可以正常查询出来了，说明我们的接口开发的说没有问题的，接下来，我们再直接来打开前端页面进行联调测试。
+最终，我们可以看到预设的模板全部可以正常加载并展示出来。
+2.2
+新建会话
+2.2.1
+分析
+在我们访问这个项目之后，如果当前页面中没有会话，前端就会自动发起请求，来创建一个新的会话 。在创建会话时，前端就会将伴侣的基本信息（包括昵称、性格）传递给服务器端，服务器就需要将这个会话信息保存起来。
+接口信息如下：
+•
+接口地址: /api/sessions
+•
+请求方式: POST
+•
+接口描述: 创建一个新的聊天会话，自动生成会话ID
+•
+请求参数:
+•
+请求示例:
+代码块
+Python
+复制
+{
+    "nick_name": "小甜甜",
+    "nature": "活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心"
+}
+•
+响应参数:
+•
+响应示例:
+代码块
+Python
+复制
+{
+    "code": 200,
+    "message": "创建会话成功",
+    "data": "2026-05-29_15-30-00"
+}
+那为了在后续的访问中，我们能够看到之前与AI大模型交互的会话数据，我们这里可以将与AI大模型交互的这些会话的数据都保存起来，目前我们可以将其保存在文件中，一个会话对应一个文件（比如 2026-05-29_15-30-00.json），所有的会话都保存到一个 sessions 目录中。
+2.2.2
+代码实现
+代码实现如下：
+代码块
+Python
+复制
+from datetime import datetime
+import json
+import os.path
+from typing import Any
+from fastapi import FastAPI
+from pydantic import BaseModel
+#创建一个fastapi实例对象
+app = FastAPI(title="AI智能伴侣",description="一个基大模型的的智能伴侣,可以按照你的需求进行对话",version="1.1")
+#定义响应结果的类型
+class ApiResponse(BaseModel):
+    code:int
+    message:str
+    data:Any = None
+#定义接收创建会话参数的类型
+class CreateSessionRequest(BaseModel):
+    nick_name:str
+    nature:str
+#在项目下新建一个sessions文件夹，用来保存以后新建的会话文件
+SESSION_DIR = "sessions"
+if not os.path.exists(SESSION_DIR):
+    os.mkdir(SESSION_DIR)
+#定义一个函数,根据会话名,获取该会话文件的路径
+def get_session_path(session_name):
+    return f"{SESSION_DIR}/{session_name}.json"
+#开发一个获取伴侣预设信息的接口
+@app.get("/api/presets",summary="获取伴侣预设信息",response_model=ApiResponse,description="获取伴侣预设信息接口",tags=["伴侣信息"])
+def load_presets():
+    print("加载伴侣预设信息start~~~")
+    #第一步: 从文件中查询伴侣信息
+    #   1.1 判断文件是否存在,不存在,返回错误信息
+    #   1.2 如果存在,读取文件内容
+    if not os.path.exists("data/companion_presets.json"):
+        return ApiResponse(code=500,message="获取伴侣预设信息失败")
+    else:
+        with open("data/companion_presets.json","r",encoding="utf-8") as f:
+            load_data = json.load(f)
+    #第二步: 给前端响应
+        return ApiResponse(code=200,message="获取伴侣预设信息成功",data=load_data)
+#定义一个新建会话的接口
+@app.post("/api/sessions",summary="新建会话",response_model=ApiResponse,description="新建会话接口",tags=["会话管理"])
+def create_session(request:CreateSessionRequest):
+    print("创建会话start~~~")
+    print(f"接收前端传递的参数为：{request}")
+    #第一步: 创建一个文件[为了保存以后用户的聊天历史记录]
+    #   1.1 先给创建的文件起一个名字
+    file_name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    #   1.2 创建文件,创建文件前,判断该文件是否存在,如果不存在则创建，如果存在则返回错误信息
+    if os.path.exists(get_session_path(file_name)):
+        return ApiResponse(code=500, message="创建会话失败")
+    else:
+        with open(get_session_path(file_name),"w",encoding="utf-8") as f:
+        # 第二步: 保存前端传入的伴侣相关信息、会话的名称
+        #   2.1 准备要存储的数据
+            data = {
+                "nick_name":request.nick_name,
+                "nature":request.nature,
+                "session_name":file_name,
+                "messages":[]
+            }
+        #   2.2 存储构建好的数据，json存储
+            json.dump(data,f,ensure_ascii=False,indent=4)
+    #第三步：将创建的会话名响应给前端
+    return ApiResponse(code=200,message="创建会话成功",data=file_name)
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app,host="0.0.0.0",port=8000)
+🍀
+在新建会话时，前端传递给服务端的参数包含两项，分别为 nick_name 与 nature，并以json格式在请求体中传递到服务端。 服务器端，可以通过一个实体对象来接收，只需要保证 json 格式中的key与实体对象中的属性名一致即可。
+代码编写完毕后，我们就可以启动服务来做一个测试了。 我们可以先打开Swagger接口文档（http://localhost:8000/docs），进行测试。
+通过接口测试，我们可以看到数据已经可以正常查询出来了，说明我们的接口开发的说没有问题的，接下来，我们再直接来打开前端页面进行联调测试。
+最终，我们可以看到进入项目后，自动帮我们创建了一个新的会话，并在页面中展示出了这个会话的名称 。 当然在服务端，我们也可以看到在项目的sessions目录下，多了一个json文件，这个json文件就是当前会话信息的存储文件。
+2.3
+与AI交互
+2.3.1
+分析
+创建完会话之后，我们就可以与AI大模型交互了，如果说默认选中的伴侣信息不能满足我们的需求，我们可以在伴侣信息栏去做调整即可，然后就可以在下方的输入框中输入要提问的问题。
+为了能在后续的操作过程中，还能查看到历史的会话数据信息，我们就需要在每一次对话后，将会话信息保存在会话文件中 xxxx.json 中。
+而为了让大模型具备会话记忆的能力，我们每一次与AI大模型交互时，传递的消息是不是都需要包含之前交互的回话数据，也就是之前所说的会话消息要滚雪球。
+因此，在与AI大模型交互时，我们的思路如下：
+0 个结果
+接口文档如下：
+•
+接口地址: /api/chat
+•
+请求方式: POST
+•
+接口描述: 与AI伴侣进行对话，服务端会自动加载该会话的历史消息，并调用DeepSeek大模型生成回复。每次对话会自动保存到会话文件中。
+•
+请求参数:
+•
+请求示例:
+代码块
+JSON
+复制
+{
+    "session_name": "2026-05-25_10-47-15",
+    "message": "今天心情不太好",
+    "nick_name": "小甜甜",
+    "nature": "活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心"
+}
+•
+响应参数:
+•
+响应示例:
+代码块
+Python
+复制
+{
+    "code": 200,
+    "message": "请求成功",
+    "data": "咋滴啦大兄弟？有啥不开心的跟姐说说，别憋着！🌸"
+}
+2.3.2
+代码实现
+分析完毕后，我们再来完成与AI交互的代码实现，实现思路与上述分析的思路是一致的。 具体的代码如下：
+代码块
+Python
+复制
+from datetime import datetime
+import json
+import os.path
+from typing import Any
+from fastapi import FastAPI
+from pydantic import BaseModel
+import os
+from openai import OpenAI
+#创建一个fastapi实例对象
+app = FastAPI(title="AI智能伴侣",description="一个基大模型的的智能伴侣,可以按照你的需求进行对话",version="1.1")
+#创建一个openai客户端,指定模型的apikey及模型服务商地址
+client = OpenAI(
+    api_key=os.environ.get('DEEPSEEK_API_KEY'),
+    base_url="https://api.deepseek.com",
+)
+#AI提示词模板
+ # 系统提示词模板
+SYSTEM_PROMPT_TEMPLATE = """你叫 %s，现在是用户的真实伴侣，请完全代入伴侣角色。
+    规则：
+        1. 每次只回1条消息
+        2. 禁止任何场景或状态描述性文字
+        3. 匹配用户的语言
+        4. 回复简短，像微信聊天一样
+        5. 有需要的话可以用❤️🌸等emoji表情
+        6. 用符合伴侣性格的方式对话
+        7. 回复的内容, 要充分体现伴侣的性格特征
+        8. 不要太肉麻（比如想你之类的，就日常聊天）
+    伴侣性格：
+        - %s
+    你必须严格遵守上述规则来回复用户。
+    """
+#定义响应结果的类型
+class ApiResponse(BaseModel):
+    code:int
+    message:str
+    data:Any = None
+#定义接收创建会话参数的类型
+class CreateSessionRequest(BaseModel):
+    nick_name:str
+    nature:str
+#定义接收chat对话请求参数类型
+class ChatRequest(BaseModel):
+    message:str
+    nature:str
+    nick_name:str
+    session_name:str
+#在项目下新建一个sessions文件夹，用来保存以后新建的会话文件
+SESSION_DIR = "sessions"
+if not os.path.exists(SESSION_DIR):
+    os.mkdir(SESSION_DIR)
+#定义一个函数,根据会话名,获取该会话文件的路径
+def get_session_path(session_name):
+    return f"{SESSION_DIR}/{session_name}.json"
+#开发一个获取伴侣预设信息的接口
+@app.get("/api/presets",summary="获取伴侣预设信息",response_model=ApiResponse,description="获取伴侣预设信息接口",tags=["伴侣信息"])
+def load_presets():
+    print("加载伴侣预设信息start~~~")
+    #第一步: 从文件中查询伴侣信息
+    #   1.1 判断文件是否存在,不存在,返回错误信息
+    #   1.2 如果存在,读取文件内容
+    if not os.path.exists("data/companion_presets.json"):
+        return ApiResponse(code=500,message="获取伴侣预设信息失败")
+    else:
+        with open("data/companion_presets.json","r",encoding="utf-8") as f:
+            load_data = json.load(f)
+    #第二步: 给前端响应
+        return ApiResponse(code=200,message="获取伴侣预设信息成功",data=load_data)
+#定义一个新建会话的接口
+@app.post("/api/sessions",summary="新建会话",response_model=ApiResponse,description="新建会话接口",tags=["会话管理"])
+def create_session(request:CreateSessionRequest):
+    print("创建会话start~~~")
+    print(f"接收前端传递的参数为：{request}")
+    #第一步: 创建一个文件[为了保存以后用户的聊天历史记录]
+    #   1.1 先给创建的文件起一个名字
+    file_name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    #   1.2 创建文件,创建文件前,判断该文件是否存在,如果不存在则创建，如果存在则返回错误信息
+    if os.path.exists(get_session_path(file_name)):
+        return ApiResponse(code=500, message="创建会话失败")
+    else:
+        with open(get_session_path(file_name),"w",encoding="utf-8") as f:
+        # 第二步: 保存前端传入的伴侣相关信息、会话的名称
+        #   2.1 准备要存储的数据
+            data = {
+                "nick_name":request.nick_name,
+                "nature":request.nature,
+                "session_name":file_name,
+                "messages":[]
+            }
+        #   2.2 存储构建好的数据，json存储
+            json.dump(data,f,ensure_ascii=False,indent=4)
+    #第三步：将创建的会话名响应给前端
+    return ApiResponse(code=200,message="创建会话成功",data=file_name)
+#AI对话接口
+@app.post("/api/chat",summary="AI对话",response_model=ApiResponse,description="AI对话接口",tags=["AI对话"])
+def chat(request:ChatRequest):
+    print("AI对话start~~~")
+    print(f"接收前端传递的参数为：{request}")
+    #第一步: 根据会话名称,查询该会话中的历史记录
+    session_path = get_session_path(request.session_name)
+    if not os.path.exists(session_path):
+        return ApiResponse(code=500, message="会话不存在")
+    else:
+        with open(session_path,"r",encoding="utf-8") as f:
+            load_data = json.load(f)
+    #第二步: 调用大模型,将历史记录发给模型实现对话
+    #   2.1 构建发送给模型的完整信息 [系统提示词,历史会话记录,最新一次问题]
+    history_message = load_data.get("messages")
+    messages = [{"role": "system", "content": SYSTEM_PROMPT_TEMPLATE % (request.nick_name, request.nature)}]
+    for msg in history_message:
+        messages.append(msg)
+    messages.append({"role": "user", "content": request.message})
+    #   2.2 将构建的完整信息，发送给大模型
+    response = client.chat.completions.create(
+        model="deepseek-flash",
+        messages=messages,
+        stream=False,
+        reasoning_effort="high",
+        extra_body={"thinking": {"type": "disabled"}},
+    )
+    #第三步: 获取模型的回复结果
+    ai_response= response.choices[0].message.content
+    #第四步: 将最新一轮的对话信息,更新到会话文件中
+    history_message.append({"role": "user", "content": request.message})
+    history_message.append({"role": "assistant", "content": ai_response})
+    load_data["messages"] = history_message
+    with open(session_path,"w",encoding="utf-8") as f:
+        json.dump(load_data,f,ensure_ascii=False,indent=4)
+    #第五步: 返回AI的结果给前端
+    return ApiResponse(code = 200,message="AI对话成功",data = ai_response)
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app,host="0.0.0.0",port=8000)
+代码编写完毕后，我们就可以启动服务来做一个测试了。 我们可以直接打开浏览器，访问 AI智能伴侣 这个项目，然后与AI进行交互了。
+评论（0）
+帮助中心
+快捷键
+加载中...

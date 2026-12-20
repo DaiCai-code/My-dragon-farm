@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}}</title>
+<!--
+  后摇专栏模板 · 组件全览版
+  用法：整份复制 → 替换 {{TITLE}} {{SUBTITLE}} {{KICKER}} → 按需删掉不要的章节
+  约定：锚点 id 一律小写英文/数字/连字符；章节编号 00 起；目录与正文 id 必须一一对应
+  区分分册：只改 :root 里的 --red（强调色），其余 token 不动
+-->
+<style>
+  :root{
+    --paper:#f5f1e8;
+    --paper-2:#eee8db;
+    --ink:#181716;
+    --ink-2:#474441;
+    --ink-3:#87817a;
+    --line:#dbd3c3;
+    --red:#7d2f1f;
+    --blue:#2d4a6b;
+    --gold:#87682d;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    font-size:16px;line-height:1.75;
+    background-image:radial-gradient(circle at 20% 0%,rgba(255,255,255,.6),transparent 60%);
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 28px 100px;}
+
+  /* ---------- 刊头 ---------- */
+  .masthead{padding:64px 0 34px;border-bottom:3px double var(--ink);}
+  .kicker{font-size:12px;letter-spacing:.32em;color:var(--red);font-weight:700;margin-bottom:20px;}
+  h1{
+    font-family:"Songti SC","Noto Serif SC",Georgia,serif;
+    font-size:clamp(32px,6vw,56px);line-height:1.12;margin:0 0 18px;
+    letter-spacing:-.01em;font-weight:800;
+  }
+  h1 small{display:block;font-size:.30em;font-weight:400;color:var(--ink-3);letter-spacing:.16em;margin-top:16px;font-family:inherit;}
+  .byline{font-size:13px;color:var(--ink-3);letter-spacing:.06em;}
+
+  /* ---------- 前言 ---------- */
+  .preface{margin:44px 0 0;font-size:17px;line-height:1.95;color:var(--ink-2);}
+  .preface p{margin:0 0 18px;}
+  .preface .drop{
+    float:left;font-family:"Songti SC",serif;font-size:64px;line-height:.86;
+    margin:8px 14px 0 0;color:var(--red);font-weight:800;
+  }
+  .preface strong{color:var(--ink);background:linear-gradient(transparent 62%,#e6d7a6 62%);}
+
+  .guide-note{
+    margin:34px 0 0;padding:20px 24px;border-left:3px solid var(--red);
+    background:var(--paper-2);font-size:14.5px;color:var(--ink-2);line-height:1.85;
+  }
+  .guide-note b{color:var(--ink);}
+
+  /* ---------- 章节 ---------- */
+  .chapter{margin-top:80px;}
+  .chapter-head{display:flex;align-items:flex-end;gap:18px;border-bottom:2px solid var(--ink);padding-bottom:12px;}
+  .chapter-no{
+    font-family:Georgia,"Songti SC",serif;font-size:46px;font-weight:800;line-height:.78;
+    letter-spacing:-.03em;min-width:52px;color:var(--red);
+  }
+  .chapter.no-blue .chapter-no{color:var(--blue);}
+  .chapter.no-gold .chapter-no{color:var(--gold);}
+  .chapter.no-grey .chapter-no{color:var(--ink-3);}
+  .chapter-desc{flex:1;font-size:14px;color:var(--ink-3);line-height:1.65;padding-bottom:2px;}
+  .chapter-desc b{color:var(--ink-2);}
+  .chapter-desc em{font-style:normal;display:block;font-family:Georgia,serif;font-size:11px;letter-spacing:.22em;color:var(--red);margin-bottom:5px;}
+
+  h2.plain{
+    font-family:"Songti SC","Noto Serif SC",serif;font-size:19px;font-weight:700;
+    margin:34px 0 10px;letter-spacing:.02em;
+  }
+  .body-text{font-size:15px;color:var(--ink-2);line-height:1.9;margin:14px 0 0;}
+  .body-text b{color:var(--ink);}
+
+  /* ---------- 档案 ---------- */
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:0 34px;border-top:1px solid var(--ink);margin-top:26px;}
+  .fact{padding:13px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:74px 1fr;gap:12px;}
+  .fact dt{font-size:11px;letter-spacing:.14em;color:var(--ink-3);padding-top:3px;}
+  .fact dd{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.7;}
+  .fact dd b{color:var(--ink);}
+
+  /* ---------- 关键词 ---------- */
+  .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:30px;border:1px solid var(--line);background:var(--paper-2);}
+  .key{padding:18px 16px;border-right:1px solid var(--line);}
+  .key:last-child{border-right:none;}
+  .key .en{font-family:Georgia,serif;font-size:10px;letter-spacing:.14em;color:var(--red);}
+  .key .zh{display:block;font-size:15px;font-weight:700;margin:4px 0 6px;}
+  .key p{margin:0;font-size:12px;color:var(--ink-2);line-height:1.6;}
+
+  /* ---------- 成员 ---------- */
+  .members{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px;}
+  .member{background:var(--paper-2);border:1px solid var(--line);padding:22px 24px;}
+  .member .role{font-size:10.5px;letter-spacing:.18em;color:var(--red);}
+  .member h3{font-family:"Songti SC",serif;font-size:21px;margin:4px 0 2px;font-weight:800;}
+  .member .en{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;display:block;margin-bottom:12px;}
+  .member p{margin:0 0 10px;font-size:13.5px;color:var(--ink-2);line-height:1.8;}
+  .member p:last-child{margin-bottom:0;}
+  .member p b{color:var(--ink);}
+  .member.past{background:transparent;border-style:dashed;}
+
+  /* ---------- 年表 ---------- */
+  .tl{border-left:1px solid var(--line);margin:28px 0 0 7px;padding-left:24px;}
+  .tl-item{position:relative;padding-bottom:20px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:"";position:absolute;left:-28px;top:9px;width:7px;height:7px;border-radius:50%;
+    background:var(--paper);border:1.5px solid var(--red);
+  }
+  .tl-y{font-family:Georgia,serif;font-size:12px;color:var(--red);letter-spacing:.1em;}
+  .tl-item p{margin:2px 0 0;font-size:14px;color:var(--ink-2);line-height:1.8;}
+  .tl-item p b{color:var(--ink);}
+
+  /* ---------- 专辑 ---------- */
+  .lp{margin-top:46px;padding-top:24px;border-top:1px solid var(--line);}
+  .lp:first-of-type{border-top:none;padding-top:8px;}
+  .lp-head{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:start;}
+  .lp-no{font-family:Georgia,serif;font-size:30px;font-weight:700;line-height:1;color:#c9bfab;}
+  .lp-title h3{
+    font-family:"Songti SC","Noto Serif SC",serif;font-size:22px;margin:0;line-height:1.25;font-weight:800;
+    letter-spacing:.005em;
+  }
+  .lp-title .orig{font-size:11.5px;color:var(--ink-3);letter-spacing:.05em;margin-top:5px;}
+  .lp-side{text-align:right;white-space:nowrap;padding-top:2px;}
+  .lp-side .stars{display:block;font-size:11.5px;color:var(--red);letter-spacing:.08em;}
+  .lp-side .pick{display:block;font-size:10px;color:var(--ink-3);letter-spacing:.1em;margin-top:3px;}
+  .lp-body{padding-left:70px;}
+  .lp-lede{margin:14px 0 0;font-size:14.5px;color:var(--ink-2);line-height:1.9;}
+  .lp-lede b{color:var(--ink);}
+  .lp-body dl{display:grid;grid-template-columns:44px 1fr;gap:9px 14px;margin:16px 0 0;font-size:13.5px;}
+  .lp-body dt{font-size:10.5px;letter-spacing:.12em;color:var(--ink-3);padding-top:3px;}
+  .lp-body dd{margin:0;color:var(--ink-2);line-height:1.78;}
+  .lp-body dd b{color:var(--ink);}
+  .tracks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+  .tracks span{font-size:11.5px;border:1px solid var(--line);padding:2px 8px;color:var(--ink-2);background:rgba(255,255,255,.45);}
+  .lp-body .verdict{
+    margin:14px 0 0;padding:12px 16px;background:var(--paper-2);border-left:2px solid var(--gold);
+    font-size:13px;color:var(--ink-2);line-height:1.8;
+  }
+  .lp-body .verdict b{color:var(--ink);}
+
+  /* ---------- 事件年表 ---------- */
+  .case{margin:22px 0 0;border:1px solid var(--line);background:var(--paper-2);padding:8px 24px;}
+  .case .row{display:grid;grid-template-columns:88px 1fr;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line);}
+  .case .row:last-child{border-bottom:none;}
+  .case .d{font-family:Georgia,serif;font-size:11.5px;color:var(--red);letter-spacing:.06em;padding-top:3px;}
+  .case .row p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.8;}
+  .case .row p b{color:var(--ink);}
+
+  /* ---------- 表格 ---------- */
+  table.canon{width:100%;border-collapse:collapse;margin-top:24px;font-size:13.5px;}
+  table.canon th{
+    text-align:left;font-size:10.5px;letter-spacing:.16em;color:var(--ink-3);
+    font-weight:600;padding:8px 10px;border-bottom:1px solid var(--ink);
+  }
+  table.canon td{padding:9px 10px;border-bottom:1px dashed var(--line);color:var(--ink-2);vertical-align:top;line-height:1.7;}
+  table.canon td.y{font-family:Georgia,serif;color:var(--red);width:56px;letter-spacing:.04em;white-space:nowrap;}
+  table.canon td.n{color:var(--ink);font-weight:600;width:168px;}
+  table.canon td.r{white-space:nowrap;color:var(--red);font-size:12px;letter-spacing:.06em;}
+  table.canon tr:hover td{background:rgba(255,255,255,.5);}
+
+  /* ---------- 卡片 ---------- */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;}
+  .card{background:var(--paper-2);padding:20px 22px;border:1px solid var(--line);}
+  .card h4{margin:0 0 8px;font-size:14px;color:var(--ink);letter-spacing:.04em;}
+  .card p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.75;}
+  .card .tagline{font-size:10.5px;letter-spacing:.16em;color:var(--red);margin-bottom:6px;}
+
+  /* ---------- 引文 ---------- */
+  .pull{
+    margin:46px 0;padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    font-family:"Songti SC",serif;font-size:19px;line-height:1.7;color:var(--ink);
+    text-align:center;letter-spacing:.02em;
+  }
+  .pull span{display:block;font-size:12px;color:var(--ink-3);font-family:inherit;letter-spacing:.16em;margin-top:14px;}
+
+  .demands{margin:26px 0 0;padding:24px 26px;background:var(--paper-2);border:1px solid var(--line);}
+  .demands .dh{font-size:10.5px;letter-spacing:.2em;color:var(--red);margin-bottom:12px;}
+  .demands ol{margin:0;padding-left:20px;}
+  .demands li{font-size:14px;color:var(--ink-2);line-height:1.85;margin-bottom:6px;}
+  .demands li::marker{color:var(--red);font-family:Georgia,serif;}
+  .demands .sig{margin:14px 0 0;font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;}
+
+  /* ---------- 路线 ---------- */
+  .route{margin-top:26px;}
+  .week{display:grid;grid-template-columns:112px 1fr;gap:22px;padding:20px 0;border-bottom:1px dashed var(--line);}
+  .week .wn{font-family:Georgia,serif;font-size:11px;letter-spacing:.14em;color:var(--red);padding-top:5px;}
+  .week h4{margin:0 0 8px;font-size:15px;}
+  .week p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.85;}
+  .week .chain{color:var(--ink);font-weight:600;}
+
+  /* ---------- 影像 ---------- */
+  .film{margin-top:22px;padding:18px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:64px 1fr;gap:18px;}
+  .film .fy{font-family:Georgia,serif;font-size:13px;color:var(--red);letter-spacing:.06em;padding-top:2px;}
+  .film h4{margin:0 0 4px;font-size:15.5px;}
+  .film h4 em{font-style:normal;font-size:11.5px;color:var(--ink-3);font-weight:400;margin-left:6px;}
+  .film p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.8;}
+  .film p b{color:var(--ink);}
+
+  /* ---------- 清单 ---------- */
+  ol.numlist{margin:20px 0 0;padding-left:22px;}
+  ol.numlist li{font-size:14.5px;color:var(--ink-2);line-height:1.85;margin-bottom:12px;padding-left:4px;}
+  ol.numlist li b{color:var(--ink);}
+  ol.numlist li::marker{color:var(--red);font-family:Georgia,serif;font-size:12px;}
+
+  footer{margin-top:84px;padding-top:26px;border-top:3px double var(--ink);font-size:12.5px;color:var(--ink-3);line-height:2;}
+
+  /* ==================== 目录 ==================== */
+  .shell{max-width:1260px;margin:0 auto;}
+  .toc-toggle{display:none;}
+  .toc-list{padding:58px 0 40px;}
+  .toc-group{margin:0 0 15px;}
+  .toc-chap{
+    display:flex;align-items:baseline;gap:9px;position:relative;
+    font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;
+    letter-spacing:.03em;padding:3px 0;transition:color .16s;
+  }
+  .toc-chap .cn{
+    font-family:Georgia,serif;font-size:10px;color:var(--ink-3);
+    letter-spacing:.08em;min-width:20px;font-weight:400;transition:color .16s;
+  }
+  .toc-chap:hover{color:var(--red);}
+  .toc-chap.active{color:var(--red);}
+  .toc-chap.active .cn{color:var(--red);}
+  .toc-chap.active::before{
+    content:"";position:absolute;left:-13px;top:50%;margin-top:-2.5px;
+    width:5px;height:5px;border-radius:50%;background:var(--red);
+  }
+  .toc-sub{display:block;font-size:11px;color:var(--ink-3);padding:1px 0 1px 29px;line-height:1.5;}
+
+  @media(min-width:1240px){
+    .shell{
+      display:grid;grid-template-columns:236px minmax(0,880px);
+      gap:56px;justify-content:center;align-items:start;padding:0 40px;
+    }
+    .toc{
+      position:sticky;top:0;align-self:start;max-height:100vh;
+      overflow-y:auto;overscroll-behavior:contain;padding-right:6px;
+    }
+    .toc::-webkit-scrollbar{width:4px;}
+    .toc::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+    .wrap{max-width:none;margin:0;padding:0 0 90px;}
+    [id]{scroll-margin-top:24px;}
+  }
+
+  @media(max-width:1239px){
+    .toc{
+      position:sticky;top:0;z-index:60;
+      background:rgba(245,241,232,.95);
+      -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .toc-toggle{
+      display:flex;width:100%;align-items:center;gap:10px;
+      background:none;border:none;padding:13px 28px;
+      font:inherit;font-size:13px;color:var(--ink);cursor:pointer;
+      letter-spacing:.05em;text-align:left;
+    }
+    .toc-btn-label{font-weight:700;}
+    .toc-btn-meta{font-size:11px;color:var(--ink-3);letter-spacing:.1em;}
+    .toc-btn-icon{margin-left:auto;font-size:10px;color:var(--ink-3);transition:transform .22s;}
+    .toc.open .toc-btn-icon{transform:rotate(180deg);}
+    .toc-list{display:none;padding:4px 28px 18px;max-height:62vh;overflow-y:auto;}
+    .toc.open .toc-list{display:block;}
+    .masthead{padding-top:46px;}
+    .toc-chap.active::before{left:-11px;}
+    [id]{scroll-margin-top:66px;}
+  }
+  @media(max-width:760px){
+    .keys{grid-template-columns:1fr 1fr;}
+    .key:nth-child(2n){border-right:none;}
+    .key{border-bottom:1px solid var(--line);}
+    .keys .key:last-child{border-bottom:none;}
+    .facts{grid-template-columns:1fr;}
+  }
+  @media(max-width:640px){
+    .wrap{padding:0 18px 70px;}
+    .cards,.members{grid-template-columns:1fr;}
+    .week{grid-template-columns:1fr;gap:6px;}
+    .lp-head{grid-template-columns:40px 1fr;}
+    .lp-side{grid-column:2;text-align:left;padding-top:6px;}
+    .lp-side .stars,.lp-side .pick{display:inline-block;margin-right:10px;}
+    .lp-body{padding-left:0;}
+    .lp-title h3{font-size:19px;}
+    .toc-toggle{padding:12px 18px;}
+    .toc-list{padding:4px 18px 16px;}
+    table.canon td.n{width:auto;}
+    .film{grid-template-columns:1fr;gap:4px;}
+  }
+  @media print{
+    body{background:#fff;}
+    .toc{display:none;}
+    .shell{display:block;padding:0;}
+    .wrap{max-width:880px;margin:0 auto;}
+    .lp,.member,.card,.week,.film,.tl-item{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ============ 目录：每新增一章就复制一个 toc-group，href 与正文 id 必须一致 ============ -->
+  <aside class="toc" id="toc">
+    <button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list">
+      <span class="toc-btn-label">目录</span>
+      <span class="toc-btn-meta">{{N}} 节 · {{M}} 张唱片</span>
+      <span class="toc-btn-icon">▼</span>
+    </button>
+    <nav class="toc-list" id="toc-list" aria-label="文章目录">
+      <div class="toc-group">
+        <a class="toc-chap" href="#preface"><span class="cn">00</span>为什么单开这一栏</a>
+        <span class="toc-sub">一句话说清本文的主线</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#file"><span class="cn">01</span>档案</a>
+        <span class="toc-sub">一张表看完基本盘</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#sound"><span class="cn">02</span>声音解剖</a>
+        <span class="toc-sub">五个零件，一套语法</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#members"><span class="cn">03</span>列传</a>
+        <span class="toc-sub">谁在演奏，谁已经离开</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#timeline"><span class="cn">04</span>年表</a>
+        <span class="toc-sub">按段落切，不按年排</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#albums"><span class="cn">05</span>唱片</a>
+        <span class="toc-sub">逐张拆：背景 / 听点 / 必听</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#beyond"><span class="cn">06</span>唱片之外</a>
+        <span class="toc-sub">EP、旁支、合作、厂牌</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#ranking"><span class="cn">07</span>我的私榜</a>
+        <span class="toc-sub">从第一到最后，附理由</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#routes"><span class="cn">08</span>听音路线</a>
+        <span class="toc-sub">按你的状态选一条</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#live"><span class="cn">09</span>现场</a>
+        <span class="toc-sub">看之前该知道的几件事</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#film"><span class="cn">10</span>影像</a>
+        <span class="toc-sub">纪录片与必看现场</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#china"><span class="cn">11</span>中国</a>
+        <span class="toc-sub">来过几次，在哪儿</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#trivia"><span class="cn">12</span>通识</a>
+        <span class="toc-sub">冷知识、误判、名词表</span>
+      </div>
+      <div class="toc-group">
+        <a class="toc-chap" href="#ending"><span class="cn">13</span>尾声</a>
+        <span class="toc-sub">一句能记住的话</span>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="wrap">
+
+    <header class="masthead">
+      <div class="kicker">{{KICKER}}</div>
+      <h1>{{TITLE}}<br><small>{{SUBTITLE}}</small></h1>
+      <div class="byline">{{BYLINE}}</div>
+    </header>
+
+    <!-- ==================== 00 前言 ==================== -->
+    <section id="preface">
+      <div class="preface">
+        <p><span class="drop">读</span>者已经听过什么，决定了这一篇该从哪里开始。首段先复述他的处境，再否掉一个他会犯的错误判断。</p>
+        <p>这一段要建立全文的主线论点：<strong>不是"他们很伟大"，而是一个可以被验证的结构判断。</strong></p>
+        <p>第三段给出反常识的那一句，让读者愿意继续读下去。</p>
+      </div>
+
+      <div class="guide-note">
+        <b>阅读顺序建议：</b>如果只有二十分钟，读哪两节；如果要通读，按什么顺序走。<b>这段的作用是降低放弃率。</b>
+      </div>
+    </section>
+
+    <!-- ==================== 01 档案 ==================== -->
+    <section class="chapter" id="file">
+      <div class="chapter-head">
+        <div class="chapter-no">01</div>
+        <div class="chapter-desc">
+          <em>THE FILE</em>
+          <b>先看基本盘：人数、厂牌、录音室、作品数量。</b>
+        </div>
+      </div>
+
+      <dl class="facts">
+        <div class="fact"><dt>成立</dt><dd><b>{{年份}}</b>，{{城市}}</dd></div>
+        <div class="fact"><dt>现役</dt><dd>{{人数与编制}}</dd></div>
+        <div class="fact"><dt>核心</dt><dd>{{名字}}</dd></div>
+        <div class="fact"><dt>厂牌</dt><dd><b>{{厂牌}}</b></dd></div>
+        <div class="fact"><dt>录音室</dt><dd>{{录音室}}</dd></div>
+        <div class="fact"><dt>作品</dt><dd>{{专辑数}} 张录音室 + {{EP 数}} 张 EP</dd></div>
+        <div class="fact"><dt>停摆</dt><dd>{{起止年份}}</dd></div>
+        <div class="fact"><dt>中国</dt><dd>{{年份与城市}}</dd></div>
+      </dl>
+
+      <div class="keys">
+        <div class="key"><div class="en">KEYWORD 1</div><span class="zh">四个字</span><p>一句话解释它为什么关键。</p></div>
+        <div class="key"><div class="en">KEYWORD 2</div><span class="zh">四个字</span><p>一句话解释。</p></div>
+        <div class="key"><div class="en">KEYWORD 3</div><span class="zh">四个字</span><p>一句话解释。</p></div>
+        <div class="key"><div class="en">KEYWORD 4</div><span class="zh">四个字</span><p>一句话解释。</p></div>
+        <div class="key"><div class="en">KEYWORD 5</div><span class="zh">四个字</span><p>一句话解释。</p></div>
+      </div>
+
+      <p class="body-text">档案之后补一段"反常识解读"：某个数字或某条空白（没有官网、拒绝采访、只发过两张照片）其实说明了什么。</p>
+    </section>
+
+    <!-- ==================== 02 声音解剖 ==================== -->
+    <section class="chapter no-blue" id="sound">
+      <div class="chapter-head">
+        <div class="chapter-no">02</div>
+        <div class="chapter-desc">
+          <em>ANATOMY</em>
+          <b>把声音拆成零件。学会分辨，就不会把它听成"慢版摇滚"。</b>
+        </div>
+      </div>
+
+      <p class="body-text">先说明这支乐队和同类乐队的编制差异，再逐个零件展开。每个零件都必须落到"你能在哪儿听见它"。</p>
+
+      <div class="cards">
+        <div class="card">
+          <div class="tagline">零件 01</div>
+          <h4>零件名</h4>
+          <p>它负责什么频段/职能，和常见做法有什么不同。<b>给出一个具体的听觉落点。</b></p>
+        </div>
+        <div class="card">
+          <div class="tagline">零件 02</div>
+          <h4>零件名</h4>
+          <p>同上。</p>
+        </div>
+        <div class="card">
+          <div class="tagline">零件 03</div>
+          <h4>零件名</h4>
+          <p>同上。</p>
+        </div>
+        <div class="card">
+          <div class="tagline">零件 04</div>
+          <h4>零件名</h4>
+          <p>同上。</p>
+        </div>
+      </div>
+
+      <h2 class="plain">一个必须建立的听觉习惯</h2>
+      <p class="body-text">给一个可执行的实验：听某首歌的某一段，只盯住某一件乐器。<b>让读者带着动作离开这一节。</b></p>
+
+      <div class="pull">
+        "一句能当标题的短句。<br>第二行补完。"
+        <span>出处</span>
+      </div>
+    </section>
+
+    <!-- ==================== 03 列传 ==================== -->
+    <section class="chapter no-gold" id="members">
+      <div class="chapter-head">
+        <div class="chapter-no">03</div>
+        <div class="chapter-desc">
+          <em>THE LINEUP</em>
+          <b>现役在前，离开的人用虚线框，放在后面。</b>
+        </div>
+      </div>
+
+      <p class="body-text">先交代署名习惯（集体署名 / 只写集体名），再说明下面这些信息是怎么拼出来的。</p>
+
+      <div class="members">
+        <div class="member">
+          <div class="role">INSTRUMENT · 年份</div>
+          <h3>姓名</h3>
+          <span class="en">原文名 · 任期</span>
+          <p>他在这支乐队里的唯一职能是什么，<b>别人替代不了的那部分</b>。</p>
+          <p>一个具体到某首歌、某张专辑的落点。</p>
+        </div>
+        <div class="member">
+          <div class="role">INSTRUMENT · 年份</div>
+          <h3>姓名</h3>
+          <span class="en">原文名 · 任期</span>
+          <p>同上。</p>
+        </div>
+        <div class="member past">
+          <div class="role">INSTRUMENT · 起止</div>
+          <h3>已离队成员</h3>
+          <span class="en">原文名</span>
+          <p>任期、为什么离开（如果公开）、离开后去了哪里。</p>
+        </div>
+        <div class="member past">
+          <div class="role">INSTRUMENT · 起止</div>
+          <h3>已离队成员</h3>
+          <span class="en">原文名</span>
+          <p>同上。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 年表 ==================== -->
+    <section class="chapter no-grey" id="timeline">
+      <div class="chapter-head">
+        <div class="chapter-no">04</div>
+        <div class="chapter-desc">
+          <em>CHRONOLOGY</em>
+          <b>按段落切（起源 / 高峰 / 空白 / 之后），不要一条一条平铺。</b>
+        </div>
+      </div>
+
+      <h2 class="plain">第一段 · 起源</h2>
+      <div class="tl">
+        <div class="tl-item"><div class="tl-y">年份</div><p>发生了什么，<b>以及它为什么改变了后面的走向</b>。</p></div>
+        <div class="tl-item"><div class="tl-y">年份</div><p>同上。</p></div>
+      </div>
+
+      <h2 class="plain">第二段 · 高峰</h2>
+      <div class="tl">
+        <div class="tl-item"><div class="tl-y">年份</div><p>同上。</p></div>
+      </div>
+
+      <h2 class="plain">第三段 · 空白或转折</h2>
+      <div class="tl">
+        <div class="tl-item"><div class="tl-y">年份</div><p>停摆、换人、解散危机。这一段通常是全文最有信息量的部分。</p></div>
+      </div>
+    </section>
+
+    <!-- ==================== 05 唱片 ==================== -->
+    <section class="chapter" id="albums">
+      <div class="chapter-head">
+        <div class="chapter-no">05</div>
+        <div class="chapter-desc">
+          <em>THE RECORDS</em>
+          <b>按发行顺序。每张给：背景、听点、必听曲、一句结论。</b>
+        </div>
+      </div>
+
+      <p class="body-text">说明为什么按顺序听（每张都在改上一张的语法），以及跳着听会损失什么。</p>
+
+      <article class="lp">
+        <div class="lp-head">
+          <div class="lp-no">01</div>
+          <div class="lp-title">
+            <h3>专辑名</h3>
+            <div class="orig">年.月 · 厂牌 · 曲目数 · 时长</div>
+          </div>
+          <div class="lp-side"><span class="stars">★★★★</span><span class="pick">私榜 {{名次}}</span></div>
+        </div>
+        <div class="lp-body">
+          <p class="lp-lede">一句读完就知道这张是什么的话，<b>加粗在句子的后半段</b>。</p>
+          <dl>
+            <dt>背景</dt><dd>录制时间地点、录音师、编制变化、发行方式的异常之处。</dd>
+            <dt>听点</dt><dd>该往哪儿听。给分钟数、给乐器、给段落。<b>不要写"层次丰富"。</b></dd>
+            <dt>必听</dt><dd>《曲名》——一句话说它为什么是这首。</dd>
+            <dt>注意</dt><dd>版本差异、常见误传、容易搞错的地方。</dd>
+            <dt>结论</dt><dd>一句可以被反驳的判断。</dd>
+          </dl>
+          <div class="tracks"><span>曲目 1</span><span>曲目 2</span><span>曲目 3</span></div>
+          <div class="verdict"><b>争议：</b>如果这张有争议，把两边都说出来，再说你站哪边。</div>
+        </div>
+      </article>
+
+      <article class="lp">
+        <div class="lp-head">
+          <div class="lp-no">02</div>
+          <div class="lp-title">
+            <h3>专辑名</h3>
+            <div class="orig">年.月 · 厂牌 · 曲目数 · 时长</div>
+          </div>
+          <div class="lp-side"><span class="stars">★★★★★</span><span class="pick">私榜 {{名次}}</span></div>
+        </div>
+        <div class="lp-body">
+          <p class="lp-lede">同上。</p>
+          <dl>
+            <dt>背景</dt><dd>同上。</dd>
+            <dt>听点</dt><dd>同上。</dd>
+            <dt>必听</dt><dd>同上。</dd>
+            <dt>结论</dt><dd>同上。</dd>
+          </dl>
+          <div class="tracks"><span>曲目 1</span><span>曲目 2</span></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 06 唱片之外 ==================== -->
+    <section class="chapter no-blue" id="beyond">
+      <div class="chapter-head">
+        <div class="chapter-no">06</div>
+        <div class="chapter-desc">
+          <em>BEYOND THE ALBUMS</em>
+          <b>EP、旁支、合作、厂牌。这一节决定读者能不能继续自己走。</b>
+        </div>
+      </div>
+
+      <table class="canon">
+        <thead><tr><th>项目</th><th>是谁的</th><th>该听什么</th></tr></thead>
+        <tbody>
+          <tr><td class="n">项目名</td><td>成员名</td><td>一句话说明它和主体的关系，<b>加粗关键判断</b>。</td></tr>
+          <tr><td class="n">项目名</td><td>成员名</td><td>同上。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ==================== 07 私榜 ==================== -->
+    <section class="chapter no-gold" id="ranking">
+      <div class="chapter-head">
+        <div class="chapter-no">07</div>
+        <div class="chapter-desc">
+          <em>MY LIST</em>
+          <b>排序本身就是观点。每一条都要给理由。</b>
+        </div>
+      </div>
+
+      <table class="canon">
+        <thead><tr><th>#</th><th>唱片</th><th>一句话理由</th></tr></thead>
+        <tbody>
+          <tr><td class="y">01</td><td class="n">专辑名</td><td>理由。</td></tr>
+          <tr><td class="y">02</td><td class="n">专辑名</td><td>理由。</td></tr>
+          <tr><td class="y">03</td><td class="n">专辑名</td><td>理由。</td></tr>
+        </tbody>
+      </table>
+
+      <div class="guide-note">
+        <b>我知道会有人不同意第 1 和第 2 的顺序。</b>把这句争议主动说出来，并解释你的排序标准——这样排序才不是任性。
+      </div>
+    </section>
+
+    <!-- ==================== 08 路线 ==================== -->
+    <section class="chapter no-grey" id="routes">
+      <div class="chapter-head">
+        <div class="chapter-no">08</div>
+        <div class="chapter-desc">
+          <em>ROUTES</em>
+          <b>四条以上，按读者的状态分岔，不要只给一条"推荐顺序"。</b>
+        </div>
+      </div>
+
+      <div class="route">
+        <div class="week">
+          <div class="wn">路线 01 · 三天</div>
+          <div>
+            <h4>速成：先建立印象</h4>
+            <p><span class="chain">专辑 A → 专辑 B → 专辑 C</span><br>为什么是这三张，听完你得到什么。</p>
+          </div>
+        </div>
+        <div class="week">
+          <div class="wn">路线 02 · 两周</div>
+          <div>
+            <h4>通读：按发行顺序走</h4>
+            <p><span class="chain">全部专辑</span><br>唯一能听见"变化"的听法。<b>不要跳。</b></p>
+          </div>
+        </div>
+        <div class="week">
+          <div class="wn">路线 03 · 专线</div>
+          <div>
+            <h4>如果你喜欢的是某种特定感觉</h4>
+            <p><span class="chain">专辑 → 专辑</span><br>这条路通向什么。</p>
+          </div>
+        </div>
+        <div class="week">
+          <div class="wn">路线 04 · 旁支</div>
+          <div>
+            <h4>从这支乐队走出去</h4>
+            <p><span class="chain">旁支 A → 旁支 B</span><br>这条线会改变你对主体的理解。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 09 现场 ==================== -->
+    <section class="chapter" id="live">
+      <div class="chapter-head">
+        <div class="chapter-no">09</div>
+        <div class="chapter-desc">
+          <em>LIVE</em>
+          <b>现场和专辑是两个作品。写清楚差在哪。</b>
+        </div>
+      </div>
+
+      <ol class="numlist">
+        <li><b>第一条须知。</b>为什么它重要，不知道会损失什么。</li>
+        <li><b>第二条须知。</b>器材、站位、音量、禁忌。</li>
+        <li><b>第三条须知。</b>观演礼仪中不明显的部分。</li>
+      </ol>
+
+      <h2 class="plain">一首歌在现场会变成什么样</h2>
+      <p class="body-text">给出时长差、段落变化、以及"多出来的那几分钟在干什么"。</p>
+    </section>
+
+    <!-- ==================== 10 影像 ==================== -->
+    <section class="chapter no-blue" id="film">
+      <div class="chapter-head">
+        <div class="chapter-no">10</div>
+        <div class="chapter-desc">
+          <em>ON SCREEN</em>
+          <b>每部写"看什么"，不要只写简介。</b>
+        </div>
+      </div>
+
+      <div class="film">
+        <div class="fy">年份</div>
+        <div>
+          <h4>片名 <em>国别 / 时长 / 导演</em></h4>
+          <p>它和这支乐队的关系（可能只是旁支）。<br><b>看什么：</b>具体的观察点。</p>
+        </div>
+      </div>
+
+      <div class="film">
+        <div class="fy">年份</div>
+        <div>
+          <h4>片名 <em>说明</em></h4>
+          <p>同上。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 11 中国 ==================== -->
+    <section class="chapter no-gold" id="china">
+      <div class="chapter-head">
+        <div class="chapter-no">11</div>
+        <div class="chapter-desc">
+          <em>CHINA</em>
+          <b>来过几次、什么场馆、主办是谁、票好不好买。</b>
+        </div>
+      </div>
+
+      <div class="case">
+        <div class="row"><div class="d">年.月.日</div><p>城市、场馆、场次。<b>加粗值得记住的事实。</b></p></div>
+        <div class="row"><div class="d">年.月.日</div><p>同上。</p></div>
+        <div class="row"><div class="d">主办</div><p>主办方、票价、是否售罄、观演限制。</p></div>
+      </div>
+
+      <p class="body-text">补一段"两次来华之间发生了什么"——把巡演史接回乐队的创作史，否则这一节就只是行程表。</p>
+    </section>
+
+    <!-- ==================== 12 通识 ==================== -->
+    <section class="chapter no-grey" id="trivia">
+      <div class="chapter-head">
+        <div class="chapter-no">12</div>
+        <div class="chapter-desc">
+          <em>COMMON KNOWLEDGE</em>
+          <b>冷知识、误判、名词表。误判是最有价值的一块。</b>
+        </div>
+      </div>
+
+      <h2 class="plain">冷知识</h2>
+      <ol class="numlist">
+        <li><b>一条能让人"哦"的事实。</b>它为什么反常识。</li>
+        <li><b>第二条。</b>同上。</li>
+      </ol>
+
+      <h2 class="plain">常见误判</h2>
+      <div class="cards">
+        <div class="card"><div class="tagline">误判 01</div><h4>"一句常见的错误说法"</h4><p>错在哪，正确的是什么，<b>证据落在哪张专辑哪首歌。</b></p></div>
+        <div class="card"><div class="tagline">误判 02</div><h4>"另一句错误说法"</h4><p>同上。</p></div>
+        <div class="card"><div class="tagline">误判 03</div><h4>"第三句"</h4><p>同上。</p></div>
+        <div class="card"><div class="tagline">误判 04</div><h4>"第四句"</h4><p>同上。</p></div>
+      </div>
+
+      <h2 class="plain">名词表</h2>
+      <table class="canon">
+        <thead><tr><th>名词</th><th>是什么</th></tr></thead>
+        <tbody>
+          <tr><td class="n">术语</td><td>解释，并说明它在这支乐队身上具体指什么。</td></tr>
+          <tr><td class="n">厂牌 / 录音室 / 编制</td><td>同上。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ==================== 13 尾声 ==================== -->
+    <section class="chapter" id="ending">
+      <div class="chapter-head">
+        <div class="chapter-no">13</div>
+        <div class="chapter-desc">
+          <em>CODA</em>
+          <b>回到开篇的主线，给一个能被记住的画面。</b>
+        </div>
+      </div>
+
+      <p class="body-text">把全文最核心的那个判断重新说一遍，但换一种说法——用具体的场景，不用抽象的词。</p>
+      <p class="body-text">最后一句话应该让读者想立刻去听某一张，而不是"谢谢阅读"。</p>
+    </section>
+
+    <footer>
+      {{TITLE}}／{{日期}}<br>
+      资料核对至 {{截止时间}}；专辑信息以厂牌、Discogs credits 与官方公告为准。<br>
+      配套阅读：{{同系列其他文档}}。
+    </footer>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var toc = document.getElementById('toc');
+  if(!toc) return;
+  var btn = toc.querySelector('.toc-toggle');
+  var links = [].slice.call(toc.querySelectorAll('a[href^="#"]'));
+
+  btn.addEventListener('click', function(){
+    var open = toc.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  var items = links.map(function(a){
+    var el = document.querySelector(a.getAttribute('href'));
+    return el ? { a: a, el: el } : null;
+  }).filter(Boolean);
+
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      toc.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  var ticking = false;
+  function spy(){
+    ticking = false;
+    var line = window.innerHeight * 0.2;
+    var current = null;
+    for(var i = 0; i < items.length; i++){
+      if(items[i].el.getBoundingClientRect().top <= line) current = items[i];
+    }
+    if(!current) current = items[0];
+    items.forEach(function(it){ it.a.classList.remove('active'); });
+    if(current) current.a.classList.add('active');
+  }
+  function onScroll(){
+    if(!ticking){ ticking = true; window.requestAnimationFrame(spy); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  spy();
+})();
+</script>
+</body>
+</html>

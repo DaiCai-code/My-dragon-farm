@@ -1,0 +1,1185 @@
+URL: https://wcn4b8bw7lqr.feishu.cn/wiki/PE8nwNqiHiObE7kbD5rcEgFAnqh
+TITLE: day06. Python-模块&面向对象 - 飞书云文档
+
+飞书云文档
+A
+AI应用全栈开发基础LS-V1.1
+互联网公开
+目录
+首页
+讲义
+day02. Python-流程控制
+day02总结
+day03. Python-数据容器
+day03总结
+day04. Python-数据容器
+day05. Python-函数
+day05总结
+day06. Python-模块&面向对象
+day07. Python-面向对象进阶
+day08. Python-AI应用实战(准备工作)
+day09. Python-AI应用实战(功能实现)
+day10. Python-AI应用实战(功能实现)
+day11. Python-AI应用实战(MySQL)
+day12. Python-AI应用实战(SQLAlchemy)
+day13. Python-AI应用实战(重构优化)
+作业
+接口文档
+技术分享题目
+栾森
+day06. Python-模块&面向对象
+最新修改时间为11月19日
+登录/注册
+day06. Python-模块&面向对象
+1.模块操作进阶
+1.1 自定义模块
+1.1.1 自定义模块规则
+1.1.2 自定义模块导入
+1.2 软件包(package)
+2. 面向对象前言
+3. 面向对象基础
+3.1 类与对象
+3.2 实例方法
+3.3 魔法方法
+3.4 属性详解
+3.5 案例
+3.5.1 分析
+3.5.2 实现
+day06. Python-模块&面向对象
+11月19日修改
+1.模块操作进阶
+1.1
+自定义模块
+1.1.1
+自定义模块规则
+在开发一些复杂的项目时，为了让项目结构更清晰，更便于项目的管理维护 以及 代码的复用，通常会将一个项目拆分为若干个模块。每个模块负责不同的职责，比如像如下这样：
+•
+config.py 主要定义一些项目的配置信息
+•
+session.py 主要定义项目会话操作
+•
+在核心业务代码 ai_partner.py 中要想使用，就需要将其导入进来
+🍀
+提示：每一个python文件都可以作为一个模块，模块的名字就是文件的名字（建议使用python标识符定义，规范命名） 。
+1.1.2
+自定义模块导入
+📚
+__all__是一个模块级别的特殊变量，用于指定 from 模块名 import * 时会导入哪些功能(*通配了哪些功能)。
+•
+案例演示1：
+1). 在 my_fun.py 文件中定义常量, 函数
+代码块
+Python
+复制
+# __all__ 指定 from ... import * 导入的是哪些功能
+__all__ = ["log_separator1", "log_separator3", "PI"]
+# 常量(不会发生变化的数据 ; 常量的名称为全部大写)
+PI = 3.1415926
+NAME = "黑马☆程序员"
+# 函数
+def log_separator1():
+    print("- " * 30) # "- "重复输出30次
+def log_separator2():
+    print("+ " * 30)
+def log_separator3():
+    print("# " * 30)
+def log_separator4():
+    print("* " * 30)
+2). 在 main.py 文件中引入进来测试
+代码块
+Python
+复制
+# 导入自定义模块中的功能
+from my_fun import *
+# 使用模块中的功能
+print(PI)
+log_separator1()
+log_separator3()
+此时 import * 这个 * 导入进来的功能，就包括 log_separator1，log_separator3，PI ，这些都是在定义模块的时候，__all__ 这个变量中指定的。
+🍀
+补充:
+__name__ 是Python中非常重要的内置变量，表示的是当前模块的名称
+•
+在当前模块中直接运行时：__name__的值为 "main"
+•
+在被导入模块中运行时：__name__等于模块的文件名(不含.py后缀)
+•
+因此, 在被导入模块中,不想执行测试代码，就可以将测试代码放在if代码块中。
+if __name__ == "main"
+1.2
+软件包(package)
+思考：随着业务量的激增，定义的模块越来越多，如何更好的管理模块？
+解决：可以使用包来管理模块
+•
+包：本质就是一个文件夹，该文件夹中可以包含若干python模块（.py文件）。
+•
+作用：模块文件较多时，用来管理多个模块。
+在 __init__.py 文件中就可以描述这个包的基本信息，包括版本、作者、import * 时导入的是哪些模块等。 定义好了包之后，在别的模块中要想使用，还是需要先将其导入进来。
+•
+包的导入方式：
+导入形式
+代码样例
+调用方式
+调用方式
+import 包名.模块名
+import   utils.my_fun
+包名.模块名.功能名
+utils.my_fun.log_separator1()
+from 包名  import 模块名
+from   utils import my_fun
+模块名.功能名
+my_fun.log_separator1()
+from 包名   import *
+from   utils import *
+模块名.功能名
+my_fun.log_separator1()
+from 包名.模块名 import   功能名
+from   utils.my_fun import log_separator1
+功能名
+log_separator1()
+from 包名.模块名 import   *
+from   utils.my_fun import *
+功能名
+log_separator1()
+👍
+如果创建的是一个普通文件夹，其他包无法导入你的文件夹
+如果创建的是一个软件包，本质也是一个文件夹，但是可以实现导入操作
+•
+演示代码：
+1). 定义一个目录 utils , 并在目录下定义两个python文件(模块)
+my_var.py 中定义两个常量
+代码块
+Python
+复制
+# 常量(不会发生变化的数据 ; 常量的名称为全部大写)
+PI = 3.1415926
+NAME = "黑马☆程序员"
+my_fun.py 中定义了几个函数
+代码块
+Python
+复制
+# 函数
+def log_separator1():
+    print("- " * 30) # "- "重复输出30次
+def log_separator2():
+    print("+ " * 30)
+def log_separator3():
+    print("# " * 30)
+def log_separator4():
+    print("* " * 30)
+然后在 __init__.py 中描述一下这个包的基本信息
+代码块
+Python
+复制
+# 描述包信息
+__version__ = "1.0.0"
+__author__ = "黑马程序员"
+__all__ = ["my_fun", "my_var"]
+2). 引入包的模块，进行测试
+方式一：import 包名.模块名
+代码块
+Python
+复制
+# 1. 导入模块
+import utils.my_fun
+utils.my_fun.log_separator1()
+utils.my_fun.log_separator2()
+方式二：from 包名 import 模块名
+代码块
+Python
+复制
+from utils import my_fun
+my_fun.log_separator1()
+my_fun.log_separator2()
+my_fun.log_separator3()
+方式三：from 包名 import *
+代码块
+Python
+复制
+# 注意: 如果要通过 from utils import * 导入包下的所有模块, 需要 __init__.py 文件中添加 __all__=[]
+from utils import *
+my_fun.log_separator1()
+my_fun.log_separator4()
+print(my_var.PI)
+print(my_var.NAME)
+注意：在通过 from 包名 import * 导入全部模块的时候，必须要在 __init__.py 文件中添加 __all__=[]，控制允许导入的模块列表 。
+方式四：from 包名.模块 import 功能
+代码块
+Python
+复制
+# 相对路径: 从当前文件所在目录开始查找
+# from utils.my_fun import log_separator1, log_separator3
+# 绝对路径: 从项目的根目录下开始查找
+from day05.utils.my_fun import log_separator1, log_separator3
+log_separator1()
+log_separator3()
+2.
+面向对象前言
+面向过程：把一个需求分解成一系列要执行的步骤，然后按照步骤依次执行这些任务 (关注的是流程、步骤)。
+面向对象：关注谁有能力来解决这个需求，通过对象的功能来解决。
+ 需求： 做饭
+       面向过程： 买菜、洗菜、切菜、炒菜、装盘
+       面向对象：厨师
+对象：现实生活中，对象就是用来表示那些具体的事物  【万物皆对象】
+         组成：属性/特征   功能
+类：对具有相同特征和功能的事物的统称
+思考：如何通过面向对象的思想  在程序中来描述一个人类对象
+         这个人类对象的姓名为：张三，年龄为：23，爱好为：smoking
+3.
+面向对象基础
+3.1
+类与对象
+•
+定义类的语法1：
+代码块
+Python
+复制
+# 定义类
+class 类名:
+    pass
+# 创建对象
+对象名 = 类名()
+对象名.属性名1 = 属性值1
+对象名.属性名2 = 属性值2
+•
+定义类的代码演示：
+代码块
+Python
+复制
+#通过代码,描述一个张三这个对象  年龄为：23，爱好为：smoking
+#1.要想定义对象,必须先把类型定义好
+"""
+语法：class 类名：
+     pass
+"""
+class Person:
+    pass
+#2.创建对象
+# 语法: 对象名 = 类名()
+per1 = Person()
+#3.给对象赋予属性
+# 语法：对象名.属性名 = 值
+per1.name = "张三"
+per1.age = 23
+per1.hobby = "smoking"
+#4.访问对象的属性
+#语法：对象名.属性名
+print(per1.name,per1.age,per1.hobby)
+#创建第二个对象 描述李四：存储李四的年龄，爱好，姓名
+per2 = Person()
+per2.name = "李四"
+per2.age = 24
+per2.hobby = "抽烟、喝酒、烫头"
+print(per2.name,per2.age,per2.hobby)
+🌅
+注意: 上面定义对象的方式，并未明确指定类中有哪些属性，对象的属性都是动态添加，导致每个对象的属性不统一，所以应该在类中规定好统一的属性。【不建议】
+•
+定义类的语法2：【推荐】
+🚅
+# 定义类
+class 类名:
+    def __init__(self, 参数列表):
+       self.属性名 = 参数值
+       self.属性名 = 参数值
+# 创建对象
+对象名 = 类名(参数列表)
+p1 = Person("张三",23,"study")
+代码块
+Python
+复制
+#规范: 应该在类中规定好每一个对象拥有的属性,而不是让每一个对象自己动态创建属性
+class Person:
+    #构造函数 :__init__() : 在创建对象时自动调用,会为每一个对象分配相同的属性
+    #self: 哪一个对象调用该函数，self就表示哪一个对象
+    #每一个对象都应该有不同的属性值: 在init函数中,定义给属性赋值的形参
+    def __init__(self,name,age,hobby):
+        self.name = name
+        self.age = age
+        self.hobby = hobby
+#在创建对象时,将给对象属性赋的值,使用实参传递
+per1 = Person("张三",23,"抽烟喝酒烫头")
+per2 = Person("李四",24,"玩游戏")
+print(per1.__dict__)
+print(per2.__dict__)
+per3 = Person("王五",25,"打游戏")
+print(per3.__dict__)
+🥇
+__init__ 方法是对象初始化的方法，也称之为构造方法，在我们基于类创建对象的时候，会自动调用该方法，主要用于设置对象的初始状态（设置对象属性）。
+self 是类中方法的第一个参数，表示当前创建的示例对象。
+🍀
+说明1：定义在类的外面定义的函数，称之为函数，定义在类中的函数称之为方法 。
+说明2：类名的命名规范，遵循大驼峰命名法，每个单词的首字母都是大写，单词之间没有分隔符，比如：UserInfo，UserAccount 。
+说明3:__dict__是Python中用户自定义类实例的一个特殊属性，用于以字典形式输出对象的属性 。
+3.2
+实例方法
+•
+实例方法：就是属于 "对象/实例"的方法，必须通过对象来调用。在类中定义实例方法时，定义语法与之前学习的函数定义的方式是一致的。
+•
+语法：
+代码块
+Python
+复制
+# 定义类
+class 类名:
+    def __init__(self, 形参列表):
+       self.属性名 = 参数值
+       self.属性名 = 参数值
+    def 方法名(self, 形参列表):
+       ...
+    def 方法名(self, 形参列表):
+       ...
+# 创建对象
+对象名 = 类名(参数列表)
+对象名.方法名(实参)
+在声明实例方法时参数列表中的self表示当前实例对象，方法调用时就是基于创建出来的实例对象调用的，所以是无需传递self的 。
+•
+演示代码：
+代码块
+Python
+复制
+#规范: 应该在类中规定好每一个对象拥有的属性,而不是让每一个对象自己动态创建属性
+class Person:
+    #构造函数 :__init__() : 在创建对象时自动调用,会为每一个对象分配相同的属性
+    #self: 哪一个对象调用该函数，self就表示哪一个对象
+    #每一个对象都应该有不同的属性值: 在init函数中,定义给属性赋值的形参
+    def __init__(self,name,age,hobby):
+        self.name = name
+        self.age = age
+        self.hobby = hobby
+    #实例（对象）方法: 在类中定义的函数,第一个参数必须是self,表示调用该方法的对象
+    def eat(self):
+        print("吃饭")
+    #类中定义一个自我介绍的功能
+    def introduce(self):
+       #虽然代码中定义的self.属性名是固定的,但是调用的对象不一样,将来输出的内容不一样
+       #哪一个对象调用该方法,就输出哪一个对象中的属性值
+       print(f"我的姓名为:{self.name},年龄为:{self.age},爱好为:{self.hobby}")
+#在创建对象时,将给对象属性赋的值,使用实参传递
+per1 = Person("张三",23,"抽烟喝酒烫头")
+#调用对象的方法： 对象名.方法名（）
+per1.eat()
+per1.introduce()
+per2 = Person("李四",24,"玩游戏")
+per2.eat()
+per2.introduce()
+3.3
+魔法方法
+•
+魔法方法是指Python中提供的以双下划线开头和结尾的特殊方法，用于定义类的特殊行为，比如：__init__。魔法方法是不需要我们手动调用的，Python会在合适的时机自动调用。
+•
+常见魔法方法：
+魔法方法
+描述
+__init__
+初始化方法/构造方法
+__str__
+字符串表示的方法，面向用户，返回易懂、友好的描述字符串
+(对象如果包裹在容器中，输出容器时不触发)
+__repr__
+字符串表示的方法，面向开发者，返回精确、可还原对象的字符串
+(对象如果包裹在容器中，输出容器时也触发)
+__eq__
+比较两个对象是否相等   (equal)
+__lt__
+支持比较两个对象的大小，小于(less   than)
+__le__
+支持比较两个对象的大小,   小于等于(less   than or equal)
+__gt__
+支持比较两个对象的大小,   大于(greater than)
+__ge__
+支持比较两个对象的大小,  大于等于(greater than or equal))
+🍀
+提示：当 __str__ 未定义时， 会降级使用 __repr__
+代码块
+Python
+复制
+class Person:
+    def __init__(self,name,age,hobby):
+        self.name = name
+        self.age = age
+        self.hobby = hobby
+    #定义__str__魔法方法: 将属性的输出方式定义在该方法中,将来需要输出属性时,直接打印对象名即可,会自动调用
+    # def __str__(self):
+    #     return f"我的姓名为:{self.name},年龄为:{self.age},爱好为:{self.hobby}"
+    #repr: 在打印对象名时，自动调用， 即使将对象存储到某一个容器中，也可以触发执行
+    def __repr__(self):
+        return f"我的姓名为:{self.name},年龄为:{self.age},爱好为:{self.hobby}"
+    #比较两个对象时，自动触发，比较的逻辑就是方法中定义的逻辑 【如果不定义该方法，比较两个对象时，比较的是对象的内存地址】
+    def __eq__(self,other):
+        return self.name == other.name and self.age == other.age and self.hobby == other.hobby
+    #比较两个对象的大小时，会自动触发，比较的逻辑在该函数中自己定义【如果没有该方法，对象比较大小时，报错】
+    def __ge__(self,other):
+        return self.age >= other.age
+per1 = Person("张三",23,"玩游戏")
+print(per1)
+per2 = Person("李四",24,"打豆豆")
+per3 = Person("李四",24,"打豆豆")
+per4 = Person("王五",25,"玩游戏")
+print(per1)
+#自动触发 __repr__
+pers = [per1,per2]
+print(pers)
+#自动触发： __eq__
+print(per1 == per2) # False
+print(per2 == per3) # True
+# 自动触发：__ge__
+print(per3 >= per4)
+3.4
+属性详解
+在前面我们讲解 类 与 对象 的时候，已经讲到了如何在定义类的时候，声明对象的属性。
+接下来，我们来详细介绍一下类中的属性，属性分为两份：
+•
+实例/对象属性：实例属性属于每个具体对象的属性，每个对象都是独立的。（各个对象特有的数据）
+•
+类属性：类属性是属于类本身的属性，所有实例共享的。（所有对象共享的数据或配置）
+🌈
+说明：通过实例查找属性时，会先查找实例属性，实例属性不存在时，再查找类属性 。
+•
+代码演示：
+代码块
+Python
+复制
+#类型属性：在类中方法外定义的属性
+#    1.类属性可以被该类的所有对象共享
+#    2.类属性可以直接被类名调用：类名.属性名
+#    3.场景：当该类的所有对象的某个属性值都相同，可以将属性定义为类属性，赋值一次即可
+#实例属性：在init构造方法中定义的属性
+#    1.只能被对象调用
+#    2.如果每一个对象的属性值不相同，可以将属性定义为实例属性
+#定义一个演员类型
+class Actor:
+    country = "Japan"
+    def __init__(self,name,age):
+        self.name = name
+        self.age = age
+    def __repr__(self):
+        return f"我的姓名为：{self.name}, 年龄为：{self.age}, 国籍为：{self.country}"
+a1 = Actor("苍老师",40)
+print(a1)
+a2 = Actor("加腾鹰老师",38)
+print(a2)
+Actor.country = "全世界"
+print(a1)
+print(a2)
+3.5
+案例
+采用面向对象的编程思想，完成教务管理系统的开发。教务管理系统可以管理在校学生的成绩信息，通过控制台菜单与用户交互，具体的功能如下：
+1.
+添加学生成绩：根据输入的学生姓名、语文成绩、数学成绩、英语成绩，记录在系统中
+2.
+修改学生成绩：根据输入的学生姓名，修改对应的学生成绩
+3.
+删除学生成绩：根据输入的学生姓名，删除对应的学生成绩
+4.
+查询指定学生成绩：根据输入的学生姓名，查找对应的学生成绩，并输出
+5.
+展示全部学生成绩：展示出系统中所有学生的成绩
+1.
+系统中可能存储多个学生的信息：
+a.
+ 通过一个个学生对象
+b.
+先定义一个学生类： 姓名、语文成绩、数学成绩、英语成绩
+Stu = {"张三"：{"chinese":90,"math":80,"english":70},"张三"：{"chinese":90,"math":80,"english":70}}
+改造后:
+Stu = {"张三":stu对象, "李四":stu对象}
+2.
+添加\修改\删除\查询 的功能属于教务管理系统的功能:
+a.
+定义一个教务管理系统类
+3.5.1
+分析
+类的定义：
+教务管理系统（EduManagement）：添加学生成绩、修改学生成绩、删除学生成绩、查询指定学生成绩
+学生（Student）：姓名、语文成绩、数学成绩、英语成绩
+3.5.2
+实现
+具体代码实现如下：
+代码块
+Python
+复制
+#定义学生类
+class Student:
+    def __init__(self,name,chinese,math,english):
+        self.name = name
+        self.chinese = chinese
+        self.math = math
+        self.english = english
+    def __repr__(self):
+        return f"姓名：{self.name}  |  语文成绩：{self.chinese}  |  数学成绩：{self.math}  |  英语成绩：{self.english}"
+#定义教务管理系统类
+class SchoolManagementSystem:
+    #定义构造方法：定义一个字典来存储学生信息，默认为空，学生信息应该是添加学生时再存储
+    def __init__(self):
+        self.student_scores = {}    #{"张三":stu对象, "李四":stu对象....}
+    def add_stu(self):
+        name = input("请录入您要添加的学生姓名:")
+        if name in self.student_scores:
+            print("该学生已存在,请不要重复添加!")
+        else:
+            chinese = float(input("请录入您要添加的语文成绩"))
+            math = float(input("请录入您要添加的数学成绩"))
+            english = float(input("请录入您要添加的英语成绩"))
+            self.student_scores[name] = Student(name, chinese, math, english)
+            print("学生信息添加成功!")
+    def update_stu(self):
+        name = input("请录入您要修改的学生姓名:")
+        if name in self.student_scores:
+            print("修改前的数据为：")
+            stu = self.student_scores.get(name)
+            print(stu)
+            new_chinese = float(input("请录入您要修改的语文成绩"))
+            new_math = float(input("请录入您要修改的数学成绩"))
+            new_english = float(input("请录入您要修改的英语成绩"))
+            stu.chinese = new_chinese
+            stu.math = new_math
+            stu.english = new_english
+            print(f"{name}的信息修改成功!")
+        else:
+            print("该学生不存在，无法修改")
+    def delete_stu(self):
+        name = input("请录入您要删除的学生姓名:")
+        if name in self.student_scores:
+            del self.student_scores[name]
+            print("学生信息删除成功")
+        else:
+            print("该学生不存在,无法删除")
+    def query_stu_by_name(self):
+        name = input("请录入您要查询的学生姓名:")
+        if name in self.student_scores:
+            stu = self.student_scores.get(name)
+            print(stu)
+        else:
+            print("该学生不存在，无法查询")
+    def query_all_stus(self):
+        print("学生的信息如下：")
+        for s in self.student_scores.values():
+            print(s)
+    def run(self):
+        print("欢迎使用XXX教务管理系统")
+        while True:
+            print()
+            print("# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #")
+            print("# 1.添加学生   2.修改学生   3.删除学生   4.查询指定学生   5.查询所有学生   6.退出系统  #")
+            print("# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #")
+            print()
+            choice = input("请输入您要进行的操作:")
+            match choice:
+                case "1":
+                    self.add_stu()
+                case "2":
+                    self.update_stu()
+                case "3":
+                    self.delete_stu()
+                case "4":
+                    self.query_stu_by_name()
+                case "5":
+                    self.query_all_stus()
+                case "6":
+                    print("欢迎下次使用")
+                    break
+                case _:
+                    print("该服务暂未提供!")
+代码块
+Python
+复制
+#使用教务管理系统，实现学生信息的增删改查
+from sys_man import SchoolManagementSystem
+#创建教务管理系统的对象
+sys = SchoolManagementSystem()
+#通过对象调用运行的功能,实现数据的增删改查
+sys.run()
+评论（0）
+帮助中心
+快捷键
+飞书云文档
+A
+AI应用全栈开发基础LS-V1.1
+互联网公开
+目录
+首页
+讲义
+day02. Python-流程控制
+day02总结
+day03. Python-数据容器
+day03总结
+day04. Python-数据容器
+day05. Python-函数
+day05总结
+day06. Python-模块&面向对象
+day07. Python-面向对象进阶
+day08. Python-AI应用实战(准备工作)
+day09. Python-AI应用实战(功能实现)
+day10. Python-AI应用实战(功能实现)
+day11. Python-AI应用实战(MySQL)
+day12. Python-AI应用实战(SQLAlchemy)
+day13. Python-AI应用实战(重构优化)
+作业
+接口文档
+技术分享题目
+栾森
+day06. Python-模块&面向对象
+最新修改时间为11月19日
+登录/注册
+day06. Python-模块&面向对象
+1.模块操作进阶
+1.1 自定义模块
+1.1.1 自定义模块规则
+1.1.2 自定义模块导入
+1.2 软件包(package)
+2. 面向对象前言
+3. 面向对象基础
+3.1 类与对象
+3.2 实例方法
+3.3 魔法方法
+3.4 属性详解
+3.5 案例
+3.5.1 分析
+3.5.2 实现
+day06. Python-模块&面向对象
+11月19日修改
+1.模块操作进阶
+1.1
+自定义模块
+1.1.1
+自定义模块规则
+在开发一些复杂的项目时，为了让项目结构更清晰，更便于项目的管理维护 以及 代码的复用，通常会将一个项目拆分为若干个模块。每个模块负责不同的职责，比如像如下这样：
+•
+config.py 主要定义一些项目的配置信息
+•
+session.py 主要定义项目会话操作
+•
+在核心业务代码 ai_partner.py 中要想使用，就需要将其导入进来
+🍀
+提示：每一个python文件都可以作为一个模块，模块的名字就是文件的名字（建议使用python标识符定义，规范命名） 。
+1.1.2
+自定义模块导入
+📚
+__all__是一个模块级别的特殊变量，用于指定 from 模块名 import * 时会导入哪些功能(*通配了哪些功能)。
+•
+案例演示1：
+1). 在 my_fun.py 文件中定义常量, 函数
+代码块
+Python
+复制
+# __all__ 指定 from ... import * 导入的是哪些功能
+__all__ = ["log_separator1", "log_separator3", "PI"]
+# 常量(不会发生变化的数据 ; 常量的名称为全部大写)
+PI = 3.1415926
+NAME = "黑马☆程序员"
+# 函数
+def log_separator1():
+    print("- " * 30) # "- "重复输出30次
+def log_separator2():
+    print("+ " * 30)
+def log_separator3():
+    print("# " * 30)
+def log_separator4():
+    print("* " * 30)
+2). 在 main.py 文件中引入进来测试
+代码块
+Python
+复制
+# 导入自定义模块中的功能
+from my_fun import *
+# 使用模块中的功能
+print(PI)
+log_separator1()
+log_separator3()
+此时 import * 这个 * 导入进来的功能，就包括 log_separator1，log_separator3，PI ，这些都是在定义模块的时候，__all__ 这个变量中指定的。
+🍀
+补充:
+__name__ 是Python中非常重要的内置变量，表示的是当前模块的名称
+•
+在当前模块中直接运行时：__name__的值为 "main"
+•
+在被导入模块中运行时：__name__等于模块的文件名(不含.py后缀)
+•
+因此, 在被导入模块中,不想执行测试代码，就可以将测试代码放在if代码块中。
+if __name__ == "main"
+1.2
+软件包(package)
+思考：随着业务量的激增，定义的模块越来越多，如何更好的管理模块？
+解决：可以使用包来管理模块
+•
+包：本质就是一个文件夹，该文件夹中可以包含若干python模块（.py文件）。
+•
+作用：模块文件较多时，用来管理多个模块。
+在 __init__.py 文件中就可以描述这个包的基本信息，包括版本、作者、import * 时导入的是哪些模块等。 定义好了包之后，在别的模块中要想使用，还是需要先将其导入进来。
+•
+包的导入方式：
+导入形式
+代码样例
+调用方式
+调用方式
+import 包名.模块名
+import   utils.my_fun
+包名.模块名.功能名
+utils.my_fun.log_separator1()
+from 包名  import 模块名
+from   utils import my_fun
+模块名.功能名
+my_fun.log_separator1()
+from 包名   import *
+from   utils import *
+模块名.功能名
+my_fun.log_separator1()
+from 包名.模块名 import   功能名
+from   utils.my_fun import log_separator1
+功能名
+log_separator1()
+from 包名.模块名 import   *
+from   utils.my_fun import *
+功能名
+log_separator1()
+👍
+如果创建的是一个普通文件夹，其他包无法导入你的文件夹
+如果创建的是一个软件包，本质也是一个文件夹，但是可以实现导入操作
+•
+演示代码：
+1). 定义一个目录 utils , 并在目录下定义两个python文件(模块)
+my_var.py 中定义两个常量
+代码块
+Python
+复制
+# 常量(不会发生变化的数据 ; 常量的名称为全部大写)
+PI = 3.1415926
+NAME = "黑马☆程序员"
+my_fun.py 中定义了几个函数
+代码块
+Python
+复制
+# 函数
+def log_separator1():
+    print("- " * 30) # "- "重复输出30次
+def log_separator2():
+    print("+ " * 30)
+def log_separator3():
+    print("# " * 30)
+def log_separator4():
+    print("* " * 30)
+然后在 __init__.py 中描述一下这个包的基本信息
+代码块
+Python
+复制
+# 描述包信息
+__version__ = "1.0.0"
+__author__ = "黑马程序员"
+__all__ = ["my_fun", "my_var"]
+2). 引入包的模块，进行测试
+方式一：import 包名.模块名
+代码块
+Python
+复制
+# 1. 导入模块
+import utils.my_fun
+utils.my_fun.log_separator1()
+utils.my_fun.log_separator2()
+方式二：from 包名 import 模块名
+代码块
+Python
+复制
+from utils import my_fun
+my_fun.log_separator1()
+my_fun.log_separator2()
+my_fun.log_separator3()
+方式三：from 包名 import *
+代码块
+Python
+复制
+# 注意: 如果要通过 from utils import * 导入包下的所有模块, 需要 __init__.py 文件中添加 __all__=[]
+from utils import *
+my_fun.log_separator1()
+my_fun.log_separator4()
+print(my_var.PI)
+print(my_var.NAME)
+注意：在通过 from 包名 import * 导入全部模块的时候，必须要在 __init__.py 文件中添加 __all__=[]，控制允许导入的模块列表 。
+方式四：from 包名.模块 import 功能
+代码块
+Python
+复制
+# 相对路径: 从当前文件所在目录开始查找
+# from utils.my_fun import log_separator1, log_separator3
+# 绝对路径: 从项目的根目录下开始查找
+from day05.utils.my_fun import log_separator1, log_separator3
+log_separator1()
+log_separator3()
+2.
+面向对象前言
+面向过程：把一个需求分解成一系列要执行的步骤，然后按照步骤依次执行这些任务 (关注的是流程、步骤)。
+面向对象：关注谁有能力来解决这个需求，通过对象的功能来解决。
+ 需求： 做饭
+       面向过程： 买菜、洗菜、切菜、炒菜、装盘
+       面向对象：厨师
+对象：现实生活中，对象就是用来表示那些具体的事物  【万物皆对象】
+         组成：属性/特征   功能
+类：对具有相同特征和功能的事物的统称
+思考：如何通过面向对象的思想  在程序中来描述一个人类对象
+         这个人类对象的姓名为：张三，年龄为：23，爱好为：smoking
+3.
+面向对象基础
+3.1
+类与对象
+•
+定义类的语法1：
+代码块
+Python
+复制
+# 定义类
+class 类名:
+    pass
+# 创建对象
+对象名 = 类名()
+对象名.属性名1 = 属性值1
+对象名.属性名2 = 属性值2
+•
+定义类的代码演示：
+代码块
+Python
+复制
+#通过代码,描述一个张三这个对象  年龄为：23，爱好为：smoking
+#1.要想定义对象,必须先把类型定义好
+"""
+语法：class 类名：
+     pass
+"""
+class Person:
+    pass
+#2.创建对象
+# 语法: 对象名 = 类名()
+per1 = Person()
+#3.给对象赋予属性
+# 语法：对象名.属性名 = 值
+per1.name = "张三"
+per1.age = 23
+per1.hobby = "smoking"
+#4.访问对象的属性
+#语法：对象名.属性名
+print(per1.name,per1.age,per1.hobby)
+#创建第二个对象 描述李四：存储李四的年龄，爱好，姓名
+per2 = Person()
+per2.name = "李四"
+per2.age = 24
+per2.hobby = "抽烟、喝酒、烫头"
+print(per2.name,per2.age,per2.hobby)
+🌅
+注意: 上面定义对象的方式，并未明确指定类中有哪些属性，对象的属性都是动态添加，导致每个对象的属性不统一，所以应该在类中规定好统一的属性。【不建议】
+•
+定义类的语法2：【推荐】
+🚅
+# 定义类
+class 类名:
+    def __init__(self, 参数列表):
+       self.属性名 = 参数值
+       self.属性名 = 参数值
+# 创建对象
+对象名 = 类名(参数列表)
+p1 = Person("张三",23,"study")
+代码块
+Python
+复制
+#规范: 应该在类中规定好每一个对象拥有的属性,而不是让每一个对象自己动态创建属性
+class Person:
+    #构造函数 :__init__() : 在创建对象时自动调用,会为每一个对象分配相同的属性
+    #self: 哪一个对象调用该函数，self就表示哪一个对象
+    #每一个对象都应该有不同的属性值: 在init函数中,定义给属性赋值的形参
+    def __init__(self,name,age,hobby):
+        self.name = name
+        self.age = age
+        self.hobby = hobby
+#在创建对象时,将给对象属性赋的值,使用实参传递
+per1 = Person("张三",23,"抽烟喝酒烫头")
+per2 = Person("李四",24,"玩游戏")
+print(per1.__dict__)
+print(per2.__dict__)
+per3 = Person("王五",25,"打游戏")
+print(per3.__dict__)
+🥇
+__init__ 方法是对象初始化的方法，也称之为构造方法，在我们基于类创建对象的时候，会自动调用该方法，主要用于设置对象的初始状态（设置对象属性）。
+self 是类中方法的第一个参数，表示当前创建的示例对象。
+🍀
+说明1：定义在类的外面定义的函数，称之为函数，定义在类中的函数称之为方法 。
+说明2：类名的命名规范，遵循大驼峰命名法，每个单词的首字母都是大写，单词之间没有分隔符，比如：UserInfo，UserAccount 。
+说明3:__dict__是Python中用户自定义类实例的一个特殊属性，用于以字典形式输出对象的属性 。
+3.2
+实例方法
+•
+实例方法：就是属于 "对象/实例"的方法，必须通过对象来调用。在类中定义实例方法时，定义语法与之前学习的函数定义的方式是一致的。
+•
+语法：
+代码块
+Python
+复制
+# 定义类
+class 类名:
+    def __init__(self, 形参列表):
+       self.属性名 = 参数值
+       self.属性名 = 参数值
+    def 方法名(self, 形参列表):
+       ...
+    def 方法名(self, 形参列表):
+       ...
+# 创建对象
+对象名 = 类名(参数列表)
+对象名.方法名(实参)
+在声明实例方法时参数列表中的self表示当前实例对象，方法调用时就是基于创建出来的实例对象调用的，所以是无需传递self的 。
+•
+演示代码：
+代码块
+Python
+复制
+#规范: 应该在类中规定好每一个对象拥有的属性,而不是让每一个对象自己动态创建属性
+class Person:
+    #构造函数 :__init__() : 在创建对象时自动调用,会为每一个对象分配相同的属性
+    #self: 哪一个对象调用该函数，self就表示哪一个对象
+    #每一个对象都应该有不同的属性值: 在init函数中,定义给属性赋值的形参
+    def __init__(self,name,age,hobby):
+        self.name = name
+        self.age = age
+        self.hobby = hobby
+    #实例（对象）方法: 在类中定义的函数,第一个参数必须是self,表示调用该方法的对象
+    def eat(self):
+        print("吃饭")
+    #类中定义一个自我介绍的功能
+    def introduce(self):
+       #虽然代码中定义的self.属性名是固定的,但是调用的对象不一样,将来输出的内容不一样
+       #哪一个对象调用该方法,就输出哪一个对象中的属性值
+       print(f"我的姓名为:{self.name},年龄为:{self.age},爱好为:{self.hobby}")
+#在创建对象时,将给对象属性赋的值,使用实参传递
+per1 = Person("张三",23,"抽烟喝酒烫头")
+#调用对象的方法： 对象名.方法名（）
+per1.eat()
+per1.introduce()
+per2 = Person("李四",24,"玩游戏")
+per2.eat()
+per2.introduce()
+3.3
+魔法方法
+•
+魔法方法是指Python中提供的以双下划线开头和结尾的特殊方法，用于定义类的特殊行为，比如：__init__。魔法方法是不需要我们手动调用的，Python会在合适的时机自动调用。
+•
+常见魔法方法：
+魔法方法
+描述
+__init__
+初始化方法/构造方法
+__str__
+字符串表示的方法，面向用户，返回易懂、友好的描述字符串
+(对象如果包裹在容器中，输出容器时不触发)
+__repr__
+字符串表示的方法，面向开发者，返回精确、可还原对象的字符串
+(对象如果包裹在容器中，输出容器时也触发)
+__eq__
+比较两个对象是否相等   (equal)
+__lt__
+支持比较两个对象的大小，小于(less   than)
+__le__
+支持比较两个对象的大小,   小于等于(less   than or equal)
+__gt__
+支持比较两个对象的大小,   大于(greater than)
+__ge__
+支持比较两个对象的大小,  大于等于(greater than or equal))
+🍀
+提示：当 __str__ 未定义时， 会降级使用 __repr__
+代码块
+Python
+复制
+class Person:
+    def __init__(self,name,age,hobby):
+        self.name = name
+        self.age = age
+        self.hobby = hobby
+    #定义__str__魔法方法: 将属性的输出方式定义在该方法中,将来需要输出属性时,直接打印对象名即可,会自动调用
+    # def __str__(self):
+    #     return f"我的姓名为:{self.name},年龄为:{self.age},爱好为:{self.hobby}"
+    #repr: 在打印对象名时，自动调用， 即使将对象存储到某一个容器中，也可以触发执行
+    def __repr__(self):
+        return f"我的姓名为:{self.name},年龄为:{self.age},爱好为:{self.hobby}"
+    #比较两个对象时，自动触发，比较的逻辑就是方法中定义的逻辑 【如果不定义该方法，比较两个对象时，比较的是对象的内存地址】
+    def __eq__(self,other):
+        return self.name == other.name and self.age == other.age and self.hobby == other.hobby
+    #比较两个对象的大小时，会自动触发，比较的逻辑在该函数中自己定义【如果没有该方法，对象比较大小时，报错】
+    def __ge__(self,other):
+        return self.age >= other.age
+per1 = Person("张三",23,"玩游戏")
+print(per1)
+per2 = Person("李四",24,"打豆豆")
+per3 = Person("李四",24,"打豆豆")
+per4 = Person("王五",25,"玩游戏")
+print(per1)
+#自动触发 __repr__
+pers = [per1,per2]
+print(pers)
+#自动触发： __eq__
+print(per1 == per2) # False
+print(per2 == per3) # True
+# 自动触发：__ge__
+print(per3 >= per4)
+3.4
+属性详解
+在前面我们讲解 类 与 对象 的时候，已经讲到了如何在定义类的时候，声明对象的属性。
+接下来，我们来详细介绍一下类中的属性，属性分为两份：
+•
+实例/对象属性：实例属性属于每个具体对象的属性，每个对象都是独立的。（各个对象特有的数据）
+•
+类属性：类属性是属于类本身的属性，所有实例共享的。（所有对象共享的数据或配置）
+🌈
+说明：通过实例查找属性时，会先查找实例属性，实例属性不存在时，再查找类属性 。
+•
+代码演示：
+代码块
+Python
+复制
+#类型属性：在类中方法外定义的属性
+#    1.类属性可以被该类的所有对象共享
+#    2.类属性可以直接被类名调用：类名.属性名
+#    3.场景：当该类的所有对象的某个属性值都相同，可以将属性定义为类属性，赋值一次即可
+#实例属性：在init构造方法中定义的属性
+#    1.只能被对象调用
+#    2.如果每一个对象的属性值不相同，可以将属性定义为实例属性
+#定义一个演员类型
+class Actor:
+    country = "Japan"
+    def __init__(self,name,age):
+        self.name = name
+        self.age = age
+    def __repr__(self):
+        return f"我的姓名为：{self.name}, 年龄为：{self.age}, 国籍为：{self.country}"
+a1 = Actor("苍老师",40)
+print(a1)
+a2 = Actor("加腾鹰老师",38)
+print(a2)
+Actor.country = "全世界"
+print(a1)
+print(a2)
+3.5
+案例
+采用面向对象的编程思想，完成教务管理系统的开发。教务管理系统可以管理在校学生的成绩信息，通过控制台菜单与用户交互，具体的功能如下：
+1.
+添加学生成绩：根据输入的学生姓名、语文成绩、数学成绩、英语成绩，记录在系统中
+2.
+修改学生成绩：根据输入的学生姓名，修改对应的学生成绩
+3.
+删除学生成绩：根据输入的学生姓名，删除对应的学生成绩
+4.
+查询指定学生成绩：根据输入的学生姓名，查找对应的学生成绩，并输出
+5.
+展示全部学生成绩：展示出系统中所有学生的成绩
+1.
+系统中可能存储多个学生的信息：
+a.
+ 通过一个个学生对象
+b.
+先定义一个学生类： 姓名、语文成绩、数学成绩、英语成绩
+Stu = {"张三"：{"chinese":90,"math":80,"english":70},"张三"：{"chinese":90,"math":80,"english":70}}
+改造后:
+Stu = {"张三":stu对象, "李四":stu对象}
+2.
+添加\修改\删除\查询 的功能属于教务管理系统的功能:
+a.
+定义一个教务管理系统类
+3.5.1
+分析
+类的定义：
+教务管理系统（EduManagement）：添加学生成绩、修改学生成绩、删除学生成绩、查询指定学生成绩
+学生（Student）：姓名、语文成绩、数学成绩、英语成绩
+3.5.2
+实现
+具体代码实现如下：
+代码块
+Python
+复制
+#定义学生类
+class Student:
+    def __init__(self,name,chinese,math,english):
+        self.name = name
+        self.chinese = chinese
+        self.math = math
+        self.english = english
+    def __repr__(self):
+        return f"姓名：{self.name}  |  语文成绩：{self.chinese}  |  数学成绩：{self.math}  |  英语成绩：{self.english}"
+#定义教务管理系统类
+class SchoolManagementSystem:
+    #定义构造方法：定义一个字典来存储学生信息，默认为空，学生信息应该是添加学生时再存储
+    def __init__(self):
+        self.student_scores = {}    #{"张三":stu对象, "李四":stu对象....}
+    def add_stu(self):
+        name = input("请录入您要添加的学生姓名:")
+        if name in self.student_scores:
+            print("该学生已存在,请不要重复添加!")
+        else:
+            chinese = float(input("请录入您要添加的语文成绩"))
+            math = float(input("请录入您要添加的数学成绩"))
+            english = float(input("请录入您要添加的英语成绩"))
+            self.student_scores[name] = Student(name, chinese, math, english)
+            print("学生信息添加成功!")
+    def update_stu(self):
+        name = input("请录入您要修改的学生姓名:")
+        if name in self.student_scores:
+            print("修改前的数据为：")
+            stu = self.student_scores.get(name)
+            print(stu)
+            new_chinese = float(input("请录入您要修改的语文成绩"))
+            new_math = float(input("请录入您要修改的数学成绩"))
+            new_english = float(input("请录入您要修改的英语成绩"))
+            stu.chinese = new_chinese
+            stu.math = new_math
+            stu.english = new_english
+            print(f"{name}的信息修改成功!")
+        else:
+            print("该学生不存在，无法修改")
+    def delete_stu(self):
+        name = input("请录入您要删除的学生姓名:")
+        if name in self.student_scores:
+            del self.student_scores[name]
+            print("学生信息删除成功")
+        else:
+            print("该学生不存在,无法删除")
+    def query_stu_by_name(self):
+        name = input("请录入您要查询的学生姓名:")
+        if name in self.student_scores:
+            stu = self.student_scores.get(name)
+            print(stu)
+        else:
+            print("该学生不存在，无法查询")
+    def query_all_stus(self):
+        print("学生的信息如下：")
+        for s in self.student_scores.values():
+            print(s)
+    def run(self):
+        print("欢迎使用XXX教务管理系统")
+        while True:
+            print()
+            print("# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #")
+            print("# 1.添加学生   2.修改学生   3.删除学生   4.查询指定学生   5.查询所有学生   6.退出系统  #")
+            print("# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #")
+            print()
+            choice = input("请输入您要进行的操作:")
+            match choice:
+                case "1":
+                    self.add_stu()
+                case "2":
+                    self.update_stu()
+                case "3":
+                    self.delete_stu()
+                case "4":
+                    self.query_stu_by_name()
+                case "5":
+                    self.query_all_stus()
+                case "6":
+                    print("欢迎下次使用")
+                    break
+                case _:
+                    print("该服务暂未提供!")
+代码块
+Python
+复制
+#使用教务管理系统，实现学生信息的增删改查
+from sys_man import SchoolManagementSystem
+#创建教务管理系统的对象
+sys = SchoolManagementSystem()
+#通过对象调用运行的功能,实现数据的增删改查
+sys.run()
+评论（0）
+帮助中心
+快捷键

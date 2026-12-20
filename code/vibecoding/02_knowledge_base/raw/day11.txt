@@ -1,0 +1,1859 @@
+URL: https://wcn4b8bw7lqr.feishu.cn/wiki/ChDDwRvy1imNixkY8sicRn2xnKb
+TITLE: day11. Python-AI应用实战(MySQL) - 飞书云文档
+
+飞书云文档
+A
+AI应用全栈开发基础LS-V1.1
+互联网公开
+目录
+首页
+讲义
+day02. Python-流程控制
+day02总结
+day03. Python-数据容器
+day03总结
+day04. Python-数据容器
+day05. Python-函数
+day05总结
+day06. Python-模块&面向对象
+day07. Python-面向对象进阶
+day08. Python-AI应用实战(准备工作)
+day09. Python-AI应用实战(功能实现)
+day10. Python-AI应用实战(功能实现)
+MySQL安装文档
+day11. Python-AI应用实战(MySQL)
+day12. Python-AI应用实战(SQLAlchemy)
+day13. Python-AI应用实战(重构优化)
+作业
+接口文档
+技术分享题目
+栾森
+day11. Python-AI应用实战(MySQL)
+最新修改时间为11月27日
+登录/注册
+day11. Python-AI应用实战(MySQL)
+1.DDL语句
+1.1.1.1 数据类型
+1.1.1.2 表操作-其他操作
+2. DML语句
+2.1 增加(insert)
+2.1.1 语法
+2.1.2 案例演示
+2.2 修改(update)
+2.2.1 语法
+2.2.2 案例演示
+2.3 删除(delete)
+2.3.1 语法
+2.3.2 案例演示
+3. DQL语句
+3.1 介绍
+3.2 语法
+3.2.1 基本查询
+3.2.2 条件查询
+3.2.3 聚合函数
+3.2.4 分组查询
+3.2.5 排序查询
+3.2.6 分页查询
+4. 事务
+4.1 介绍与操作
+4.2 四大特性
+5. 案例优化：数据表准备
+day11. Python-AI应用实战(MySQL)
+昨天修改
+1.DDL语句
+1.1.1.1
+数据类型
+MySQL中的数据类型有很多，主要分为三类：数值类型、字符串类型、日期时间类型。
+1). 数值类型
+📚
+知识小扩展 :
+有符号:  字段可以为 正数 也可以为负数
+示例： 字段名 类型 signed
+无符号:  字段只能为正数
+示例： 字段名 类型 unsigned
+•
+示例:
+代码块
+SQL
+复制
+-- 年龄字段 ---不会出现负数, 而且人的年龄不会太大
+   age tinyint unsigned
+-- 分数 ---总分100分, 最多出现一位小数
+   score decimal(4,1)
+2). 字符串类型
+🌟
+varchar: 变长字符串，定义的长度表示限制最大长度，存储的数据长度是多大，就分配多大的内存
+char：定长字符串，定义的长度表示限制的最大长度，存储的数据不管是多大，分配的内存就是定义的长          度大小
+使用场景：
+如果存储的该字段值长度不固定，比如：姓名               varchar
+      如果存储的字段值长度固定，比如：身份证号 、性别     char
+代码块
+SQL
+复制
+示例：
+    用户名 username ---长度不定, 最长不会超过50
+    username varchar(50)
+    手机号 phone ---固定长度为11
+    phone char(11)
+3). 日期时间类型
+代码块
+SQL
+复制
+示例:
+    生日字段  birthday ---生日只需要年月日
+    birthday date
+    创建时间 createtime --- 需要精确到时分秒
+    createtime  datetime
+实例代码:
+代码块
+SQL
+复制
+# 定义一张表
+create table tb_user(
+    -- 定义整数类型, 默认有符号(可以为正数,可以为负数)
+    id int  primary key comment '主键，用户id',
+    -- 定义小数类型(总位数,小数位数) , 默认有符号(可以为正数,可以为负数)
+    height decimal(4,2),
+    -- 定义整数类型, 使用unsigned 标记无符号(只能为正数)
+    age int unsigned comment '年龄',
+    -- 定义字符串类型, 使用varchar标记可变长度   变长
+    name varchar(10),
+    -- 定义字符串类型, 使用char标记定长  定长
+    gender char(1),
+    -- 定义字符串类型, 使用text标记长文本 不需要指定长度
+    self text comment '自我介绍',
+    -- 定义 date 日期类型,年月日
+    birthday_date date comment '出生日期',
+    -- 定义 datetime 时间类型,年月日时分秒
+    create_time datetime comment '创建时间'
+);
+1.1.1.2
+表操作-其他操作
+•
+查询数据库表的具体的语法：
+代码块
+SQL
+复制
+-- 查询当前数据库的所有表
+show tables;
+-- 查看指定的表结构
+desc 表名 ;   -- 可以查看指定表的字段、字段的类型、是否可以为NULL、是否存在默认值等信息
+-- 查询指定表的建表语句
+show create table 表名 ;
+•
+修改数据库表结构的具体语法：
+添加字段
+代码块
+SQL
+复制
+-- 添加字段
+alter table 表名 add  字段名  类型(长度)  [comment 注释]  [约束];
+-- 比如：  为employee表添加字段, 字段信息: phone varchar(11), 备注 手机号
+alter table employee add phone varchar(11) comment '手机号';
+修改字段
+代码块
+SQL
+复制
+-- 修改字段类型
+alter table 表名 modify  字段名  新数据类型(长度);
+-- 比如： 为employee表修改字段, 将 phone 字段修改为 phone char(11) 类型, 备注 手机号
+alter table employee modify phone char(11) comment '手机号';
+代码块
+SQL
+复制
+-- 修改字段名，字段类型
+alter table 表名 change  旧字段名  新字段名  类型(长度)  [comment 注释]  [约束];
+-- 比如： 为employee表修改字段, 将 phone 字段名修改为 mobile, 类型 char(11), 备注 手机号
+alter table employee change phone mobile char(11) comment '手机号';
+删除字段
+代码块
+SQL
+复制
+-- 删除字段
+alter table 表名 drop 字段名;
+-- 比如： 删除employee表中的 mobile字段
+alter table employee drop mobile;
+修改表名
+代码块
+SQL
+复制
+-- 修改表名
+rename table 表名 to  新表名;
+-- 比如: 将employee表名改为 emp
+rename table employee to emp;
+删除表结构
+代码块
+SQL
+复制
+-- 删除表
+drop  table [ if exists ]  表名;
+-- 比如：如果employee 表存在，则删除employee 表
+drop table if exists employee ;  -- 在删除表时，表中的全部数据也会被删除。
+📌
+关于表结构的查看、修改、删除操作，工作中一般都是直接基于图形化界面操作。
+2.
+DML语句
+DML英文全称是Data Manipulation Language(数据操作语言)，用来对数据库中表的数据记录进行增、删、改操作。
+•
+添加数据（INSERT）
+•
+修改数据（UPDATE）
+•
+删除数据（DELETE）
+数据库表准备：
+代码块
+SQL
+复制
+-- 员工表
+create table `employee` (
+  `id` int unsigned primary key auto_increment comment '主键',
+  `name` varchar(10) not null comment '姓名',
+  `gender` tinyint unsigned not null comment '性别, 1:男, 2:女',
+  `job` tinyint unsigned comment '职位, 1:班主任, 2:讲师, 3:学工主管, 4:教研主管, 5:咨询师',
+  `salary` int unsigned not null comment '薪资',
+  `entry_date` date comment '入职日期',
+  `create_time` datetime comment '创建时间',
+  `update_time` datetime comment '更新时间'
+)  comment '员工信息表';
+2.1
+增加(insert)
+2.1.1
+语法
+•
+向指定字段添加数据
+代码块
+SQL
+复制
+insert into 表名 (字段名1, 字段名2) values (值1, 值2);
+•
+全部字段添加数据
+代码块
+SQL
+复制
+insert into 表名 values (值1, 值2, ...);
+•
+批量添加数据（指定字段）
+代码块
+SQL
+复制
+insert into 表名 (字段名1, 字段名2) values (值1, 值2), (值1, 值2);
+•
+批量添加数据（全部字段）
+代码块
+SQL
+复制
+insert into 表名 values (值1, 值2, ...), (值1, 值2, ...);
+🏆
+注意事项:
+1、添加数据时，数据类型要匹配
+2、添加日期时，日期可以使用字符串传值
+3、添加全部字段数据时，如果没有写明字段，默认要给每一个字段传值
+4、批量添加数据时，每一条数据在一个小括号中，括号之间使用逗号分隔
+2.1.2
+案例演示
+•
+案例1：为 employee 表的 name, gender, job, salary字段插入值
+代码块
+SQL
+复制
+-- 1. 为 emp 表的 name, gender, job, salary字段插入值
+insert into employee(name, gender, job, salary) values('张三', 1, 1, 5000);
+•
+案例2：为 employee 表的 所有字段插入值
+代码块
+SQL
+复制
+-- 2. 为 emp 表的 所有字段插入值
+insert into employee(id, name, gender, job, salary, entry_date, create_time, update_time) VALUES (null, '李四', 1, 1, 5000, '2023-01-01', now(), now());
+insert into employee values (null, '花千骨', 1, 1, 5800, '2025-01-01', now(), now());
+•
+案例3：批量为 emp 表的 name, gender, job, salary字段插入数据
+代码块
+SQL
+复制
+insert into employee(name, gender, job, salary) values
+    ('窦燕山', 1, 1, 5000),
+    ('霍元甲', 1, 1, 5500),
+    ('钟武迪', 1, 1, 6000);
+🍏
+说明: now() 是mysql数据库中的函数, 是用来获取当前系统时间的
+📌
+insert操作的注意事项：
+1.
+插入数据时，指定的字段顺序需要与值的顺序是一一对应的。
+2.
+字符串和日期型数据应该包含在引号中。
+3.
+插入的数据大小，应该在字段的规定范围内。
+2.2
+修改(update)
+2.2.1
+语法
+代码块
+SQL
+复制
+update 表名 set 字段名1 = 值1 , 字段名2 = 值2 , .... [where 条件] ;
+2.2.2
+案例演示
+•
+案例1：将 employee 表的ID为1的员工 姓名更新为 '张三丰', 性别更新为男;
+代码块
+SQL
+复制
+update employee set name = '张三丰', gender = 1, update_time=now() where id = 1;
+•
+案例2：将 emp 表的所有员工的入职日期更新为 '2010-01-01'
+代码块
+SQL
+复制
+update employee set entry_date='2010-01-01', update_time=now();
+•
+案例3： 将 employee 表的所有员工, 每人涨薪500
+代码块
+Plain Text
+复制
+update employee set salary = salary + 5000, update_time = now();
+📌
+注意事项:
+1.
+修改语句的条件可以有，也可以没有，如果没有条件，则会修改整张表的所有数据。
+2.
+在修改数据时，一般需要同时修改公共字段update_time，将其修改为当前操作时间。
+2.3
+删除(delete)
+2.3.1
+语法
+代码块
+SQL
+复制
+delete from 表名  [where  条件] ;
+2.3.2
+案例演示
+•
+案例1：删除emp表中id为1的员工
+代码块
+SQL
+复制
+delete from employee where id = 1;
+•
+案例2：删除employee表中所有员工
+代码块
+SQL
+复制
+delete from employee ;
+📌
+注意事项:
+•
+DELETE 语句的条件可以有，也可以没有，如果没有条件，则会删除整张表的所有数据。
+•
+DELETE 语句不能删除某一个字段的值(可以使用UPDATE，将该字段值置为NULL即可)。
+•
+当进行删除全部数据操作时，如果提示询问是否确认删除所有数据，直接点击Execute即可。
+🎼
+添加:  insert into
+修改:  update
+删除:  delete from
+条件: where
+3.
+DQL语句
+3.1
+介绍
+DQL英文全称是Data Query Language(数据查询语言)，用来查询数据库表中的记录。
+查询关键字：SELECT
+3.2
+语法
+DQL查询语句，语法结构如下：
+代码块
+SQL
+复制
+SELECT
+        字段列表
+FROM
+        表名列表
+WHERE
+        条件列表
+GROUP  BY
+        分组字段列表
+HAVING
+        分组后条件列表
+ORDER BY
+        排序字段列表
+LIMIT
+        分页参数
+拆分学习：
+•
+基本查询（不带任何条件）
+•
+条件查询（where）
+•
+分组查询（group by）
+•
+排序查询（order by）
+•
+分页查询（limit）
+测试数据：
+代码块
+SQL
+复制
+-- 员工表
+create table employee (
+  id int unsigned primary key auto_increment comment '主键',
+  name varchar(10) not null comment '姓名',
+  gender tinyint unsigned not null comment '性别, 1:男, 2:女',
+  job tinyint unsigned comment '职位, 1:班主任, 2:讲师, 3:学工主管, 4:教研主管, 5:咨询师',
+  salary int unsigned not null comment '薪资',
+  entry_date date comment '入职日期',
+  create_time datetime comment '创建时间',
+  update_time datetime comment '更新时间'
+)  comment '员工信息表';
+INSERT INTO employee (id, name, gender, job, salary, entry_date, create_time, update_time) VALUES
+       (1,'夫子',1,4,30000,'2005-08-19','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (2,'颜瑟',1,3,18000,'2010-03-22','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (3,'君陌',1,2,22000,'2015-09-01','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (4,'李慢慢',1,2,17000,'2018-12-25','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (5,'叶红鱼',2,2,21000,'2013-07-14','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (6,'柳白',1,2,13000,'2021-04-17','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (7,'余帘',2,2,14500,'2020-10-31','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (8,'宁缺',1,1,6800,'2022-06-11','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (9,'李渔',2,1,4500,'2024-02-28','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (10,'唐小棠',2,1,6000,'2017-05-09','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (11,'陈皮皮',1,1,4700,'2025-01-15','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (12,'桑桑',2,5,8000,'2023-08-08','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (13,'莫山山',2,5,6500,'2020-10-31','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (14,'隆庆',1,5,5500,'2016-09-22','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (15,'夏侯',1,5,7500,'2011-12-12','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (16,'曲妮',2,5,6800,'2024-06-01','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (17,'何明池',1,5,6200,'2019-03-19','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (18,'陆晨迦',2,5,5800,'2015-09-01','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (19,'唐王',1,5,6800,'2022-07-07','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (20,'卫光明',1,2,19000,'2009-11-11','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (21,'朝小树',1,2,18500,'2020-05-05','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (22,'夏天',2,1,5500,'2014-08-16','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (23,'钟大俊',1,1,5500,'2015-09-01','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (24,'柯浩然',2,2,21000,'2023-01-01','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (25,'齐四',1,1,6500,'2018-10-10','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (26,'叶苏',1,5,5200,'2025-03-03','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (27,'七念',2,5,5500,'2015-06-18','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (28,'程立雪',2,5,6000,'2012-09-09','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (29,'观主',1,2,21000,'2007-07-07','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (30,'熊初墨',1,5,7000,'2024-04-04','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (31,'水珠儿',1,2,5000,'2019-09-23','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (32,'徐崇山',1,NULL,13000,'2021-12-25','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (33,'司徒依兰',2,NULL,22500,'2013-03-21','2026-06-16 16:30:39','2026-06-16 16:30:39');
+3.2.1
+基本查询
+在基本查询的DQL语句中，不带任何的查询条件。
+语法如下：
+•
+查询多个字段
+代码块
+SQL
+复制
+select 字段1, 字段2, 字段3 from  表名;
+•
+查询所有字段（通配符）
+代码块
+SQL
+复制
+select *  from  表名;
+•
+设置别名
+代码块
+SQL
+复制
+select 字段1 [ as 别名1 ] , 字段2 [ as 别名2 ]  from  表名;
+•
+去除重复记录
+代码块
+SQL
+复制
+select distinct 字段列表 from  表名;
+案例演示:
+•
+案例1：查询指定字段 name，entry_date并返回
+代码块
+SQL
+复制
+select name,entry_date from employee;
+•
+案例2：查询返回所有字段
+代码块
+SQL
+复制
+select * from employee;
+📌
+* 号代表查询所有字段，在实际开发中尽量少用（不直观、影响效率）
+•
+案例3：查询所有员工的 name, entry_date，并起别名(name的别名为姓名、entry_date的别名为入职日期)
+代码块
+SQL
+复制
+-- 方式1：
+select name AS 姓名, entry_date AS 入职日期 from employee;
+-- 方式2： 别名中有特殊字符时，使用''或""包含
+select name AS '姓 名', entry_date AS '入职日期' from employee;
+-- 方式3：
+select name AS "姓名", entry_date AS "入职日期" from employee;
+•
+案例4：查询已有的员工关联了哪几种职位(不要重复)
+代码块
+SQL
+复制
+select distinct job from employee;
+3.2.2
+条件查询
+语法：
+代码块
+SQL
+复制
+select  字段列名  from   表名   where   条件列表 ; -- 条件列表：意味着可以有多个条件
+学习条件查询就是学习条件的构建方式，而在SQL语句当中构造条件的运算符分为两类：
+•
+比较运算符
+•
+逻辑运算符
+常用的比较运算符如下:
+常用的逻辑运算符如下:
+•
+案例1：查询 姓名 为 '莫山山' 的员工
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE name = '莫山山';
+•
+案例2：查询 薪资小于等于 5000 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE salary <= 5000;
+•
+案例3：查询 没有分配职位 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE job IS NULL;
+📌
+注意：查询为NULL的数据时，不能使用 = null 或 ！=null 。得使用 is null 或 is not null。
+•
+案例4：查询 有职位 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE job IS NOT NULL;
+•
+案例5：查询 职位不是讲师 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE job != 2;
+•
+案例6：查询 入职日期 在 '2020-01-01' (包含) 到 '2025-01-01'(包含) 之间的员工信息
+代码块
+SQL
+复制
+-- 方式1：
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+where entry_date >= '2020-01-01' and entry_date <= '2025-01-01';
+-- 方式2： between...and
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+WHERE entry_date BETWEEN '2020-01-01' AND '2025-01-01';
+•
+案例7：查询 入职时间 在 '2020-01-01' (包含) 到 '2025-01-01'(包含) 之间 且 性别为女 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+WHERE entry_date BETWEEN '2020-01-01' AND '2025-01-01' AND gender = 2;
+•
+案例8：查询 职位是 2 (讲师), 3 (学工主管), 4 (教研主管) 的员工信息
+代码块
+SQL
+复制
+-- 方式1：使用or连接多个条件
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+where job=2 or job=3 or job=4;
+-- 方式2：in关键字
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+where job in (2,3,4);
+•
+案例9：查询 姓名 为两个字的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE name LIKE '__';
+•
+案例10：查询 姓 '李' 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE name LIKE '李%';
+•
+案例11：查询 姓名中包含 '小' 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE name LIKE '%小%';
+3.2.3
+聚合函数
+常用聚合函数：
+📌
+注意 : 聚合函数会忽略空值，对NULL值不作为统计。
+•
+count ：按照列去统计有多少行数据。
+◦
+在根据指定的列统计的时候，如果这一列中有null的行，该行不会被统计在其中。
+•
+sum ：计算指定列的数值和，如果不是数值类型，那么计算结果为0
+•
+max ：计算指定列的最大值
+•
+min ：计算指定列的最小值
+•
+avg ：计算指定列的平均值
+案例演示:
+•
+案例1：统计该企业员工数量
+代码块
+SQL
+复制
+-- count(字段)
+select count(id) from employee ;-- 结果：30
+select count(job) from employee ;-- 结果：29 （聚合函数对NULL值不做计算）
+-- count(常量)
+select count(0) from employee ;
+select count('A') from employee ;
+-- count(*)  推荐此写法（MySQL底层进行了优化）
+select count(*) from employee ;
+•
+案例2：统计该企业员工的平均薪资
+代码块
+SQL
+复制
+select avg(salary) from  employee ;
+•
+案例3：统计该企业员工的最低薪资
+代码块
+SQL
+复制
+select min(salary) from employee ;
+•
+案例4：统计该企业员工的最高薪资
+代码块
+SQL
+复制
+select max(salary) from employee ;
+•
+案例5：统计该企业每月要给员工发放的薪资总额(薪资之和)
+代码块
+SQL
+复制
+select sum(salary) from employee ;
+3.2.4
+分组查询
+•
+分组： 按照某一列或者某几列，把相同的数据进行合并输出。
+◦
+分组其实就是按列进行分类(指定列下相同的数据归为一类)，然后可以对分类完的数据进行合并计算。
+◦
+分组查询通常会使用聚合函数进行计算。
+语法：
+代码块
+SQL
+复制
+select  字段列表  from  表名  [where 条件]  group by 分组字段名  [having 分组后过滤条件];
+案例演示：
+•
+案例1：根据性别分组 , 统计男性和女性员工的数量
+代码块
+SQL
+复制
+select gender, count(*)
+from employee
+group by gender; -- 按照gender字段进行分组（gender字段下相同的数据归为一组）
+•
+案例2：查询入职时间在 '2015-01-01' (包含) 以前的员工 , 并对结果根据职位分组 , 获取员工数量大于等于2的职位
+代码块
+SQL
+复制
+select job, count(*)
+from employee
+where entry_date <= '2015-01-01'   -- 分组前条件
+group by job                      -- 按照job字段分组
+having count(*) >= 2;             -- 分组后条件
+select job,count(*) from employee where emtry_date <= '2015-01-01' group by job having count(*) >=2
+📌
+注意事项:
+•
+分组之后，查询的字段一般为聚合函数和分组字段，查询其他字段无任何意义
+•
+执行顺序：where > 聚合函数 > having
+📌
+where与having区别（面试题）
+•
+执行时机不同：where是分组之前进行过滤，不满足where条件，不参与分组；而having是分组之后对结果进行过滤。
+•
+判断条件不同：where不能对聚合函数进行判断，而having可以。
+3.2.5
+排序查询
+排序在日常开发中是非常常见的一个操作，有升序排序，也有降序排序。
+语法：
+代码块
+SQL
+复制
+select  字段列表
+from   表名   q
+order  by  字段1  排序方式1 , 字段2  排序方式2 … ;
+•
+排序方式：
+◦
+ASC ：升序（默认值）
+◦
+DESC：降序
+案例演示：
+•
+案例1：根据入职时间, 对员工进行升序排序
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+order by entry_date ASC; -- 按照entrydate字段下的数据进行升序排序
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+order by  entry_date; -- 默认就是ASC（升序）
+📌
+注意事项：如果是升序, 可以不指定排序方式ASC
+•
+案例2：根据入职时间，对员工进行降序排序
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+order by entry_date DESC; -- 按照entrydate字段下的数据进行降序排序
+•
+案例3：根据 入职时间 对公司的员工进行 升序排序 ， 入职时间相同 , 再按照 薪资 进行降序排序
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+ORDER BY entry_date ASC, salary DESC;
+📌
+注意事项：如果是多字段排序，当第一个字段值相同时，才会根据第二个字段进行排序
+3.2.6
+分页查询
+分页操作在业务系统开发时，也是非常常见的一个功能，日常我们在网站中看到的各种各样的分页条，后台也都需要借助于数据库的分页操作。
+分页查询语法：
+代码块
+SQL
+复制
+select  字段列表  from  表名  limit  起始索引, 查询记录数 ;
+•
+案例1：从起始索引0开始查询员工数据, 每页展示5条记录
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+limit 0 , 5; -- 从索引0开始，向后取5条记录
+•
+案例2：查询 第1页 员工数据, 每页展示5条记录
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+limit 5; -- 如果查询的是第1页数据，起始索引可以省略，直接简写为：limit 条数
+•
+案例3：查询 第2页 员工数据, 每页展示5条记录
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+limit 5 , 5; -- 从索引5开始，向后取5条记录
+•
+案例4：查询 第3页 员工数据, 每页展示5条记录
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+limit 10 , 5; -- 从索引10开始，向后取5条记录
+📌
+注意事项:
+1.
+起始索引从0开始。计算公式 ：起始索引 = （查询页码 - 1）* 每页显示记录数
+2.
+分页查询是数据库的方言，不同的数据库有不同的实现，MySQL中是LIMIT
+3.
+如果查询的是第一页数据，起始索引可以省略，直接简写为 limit  条数
+4.
+事务
+需求：给ID为5, 6的员工调薪，薪资在当前薪资基础上增加2000元，同时记录员工表的操作日志 。日志表的表结构如下：
+代码块
+SQL
+复制
+ -- 员工操作日志表
+  create table employee_log (
+    id int unsigned primary key auto_increment comment '主键',
+    employee_id int unsigned not null comment '员工ID',
+    operation varchar(20) not null comment '操作类型, insert/update/delete',
+    note text comment '备注',
+    create_time datetime comment '操作时间'
+  ) comment '员工操作日志表';
+实现:
+代码块
+SQL
+复制
+-- 给ID为5, 6的员工调薪，薪资在当前薪资基础上增加2000元
+update employee set salary = salary + 2000 , update_time = now() where id in (5,6);
+-- 同时记录员工表的操作日志
+INSERT INTO employee_log(employee_id, operation, note, create_time) VALUES (5, 'update', '涨薪2000元', now());
+INSERT INTO employee_log(employee_id, operation, note, create_time) VALUES (6, 'update', '涨薪2000元', now());
+4.1
+介绍与操作
+•
+概念：事务 是一组操作的集合，它是一个不可分割的工作单位。事务会把所有的操作作为一个整体一起向系统提交或撤销操作请求，即这些操作 要么同时成功，要么同时失败。
+🌈
+默认MySQL的事务是自动提交的，也就是说，当执行一条DML语句，MySQL会立即隐式的提交事务。
+那如果想让这组操作同时成功，或者同时失败，则需要进行事务控制，具体操作分为三步：
+•
+开启事务：start transaction 或  begin
+•
+执行业务操作
+•
+提交事务 / 回滚事务：commit / rollback 【所有操作成功执行，则提交；如果有一项失败，则回滚事务】
+具体操作如下：
+代码块
+SQL
+复制
+-- 开启事务
+start transaction ;
+-- 给ID为5, 6的员工调薪，薪资在当前薪资基础上增加2000元
+update employee set salary = salary + 2000 , update_time = now() where id in (5,6);
+-- 同时记录员工表的操作日志
+INSERT INTO employee_log(employee_id, operation, new_value, create_time) VALUES (5, 'update', '涨薪2000元', now());
+INSERT INTO employee_log(employee_id, operation, new_value, create_time) VALUES (6, 'update', '涨薪2000元', now());
+-- 提交 (全部成功)
+commit ;
+-- 回滚 (有任意一个操作失败)
+rollback ;
+场景:
+•
+银行转账
+•
+下单扣减库存
+4.2
+四大特性
+面试题：事务有哪些特性？
+✅
+事务的四大特性简称为：ACID
+•
+原子性（Atomicity） ：原子性是指事务包装的一组sql是一个不可分割的工作单元，事务中的操作要么全部成功，要么全部失败。
+•
+隔离性（Isolation）：多个用户并发的访问数据库时，一个用户的事务不能被其他用户的事务干扰，多个并发的事务之间要相互隔离。
+◦
+一个事务的成功或者失败对于其他的事务是没有影响
+•
+持久性（Durability）：一个事务一旦被提交或回滚，它对数据库的改变将是永久性的，哪怕数据库发生异常，重启之后数据亦然存在。
+•
+一致性（Consistency）：一个事务完成之后数据都必须处于一致性状态。
+◦
+事务执行前后，数据必须满足业务约束
+5.
+案例优化：数据表准备
+1). 在MySQL数据库中创建项目数据库（ai_partner_db）及表结构
+代码块
+SQL
+复制
+create table ai_preset (
+  id int primary key auto_increment comment '主键',
+  name varchar(50) not null comment '预设名称',
+  nick_name varchar(50) not null comment '伴侣昵称',
+  nature varchar(500) not null comment '伴侣性格描述',
+  sort_order int not null comment '排序顺序',
+  create_time datetime not null comment '创建时间'
+) comment '伴侣信息预设表';
+insert into ai_preset values (1,'东北甜妹','小甜甜','活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心',1,'2026-05-22 22:32:29'),
+                               (2,'温柔御姐','诗涵','温柔体贴的南方姑娘，知性优雅，说话轻声细语，善解人意，很会照顾人',2,'2026-05-22 22:32:29'),
+                               (3,'傲娇萝莉','萌萌','傲娇又可爱的小萝莉，嘴硬心软，喜欢撒娇卖萌，偶尔会闹点小脾气',3,'2026-05-22 22:32:29'),
+                               (4,'霸道总裁','皓辰','高冷霸道的霸道总裁，说话简洁有力，带有占有欲，偶尔会展现温柔的一面',4,'2026-05-22 22:32:29'),
+                               (5,'阳光暖男','阳阳','阳光开朗的大男孩，幽默风趣，喜欢运动，充满正能量，总能让人开心',5,'2026-05-22 22:32:29'),
+                               (6,'知性姐姐','雅琴','成熟知性的大姐姐，阅历丰富，善于倾听，能给你很好的建议和安慰',6,'2026-05-22 22:32:29'),
+                               (7,'痞帅少年','小宇','有点痞帅的少年，爱开玩笑，有点小坏但心地善良，喜欢逗你开心',7,'2026-05-22 22:32:29'),
+                               (8,'古风美人','若曦','温柔婉约的古风美人，谈吐优雅，喜欢诗词歌赋，充满古典韵味',8,'2026-05-22 22:32:29'),
+                               (9,'理工直男','阿杰','理性耿直的理工男，说话直接，逻辑清晰，虽然有点木讷但很真诚',9,'2026-05-22 22:32:29'),
+                               (10,'甜酷女孩','酷儿','又甜又酷的女孩，外表酷炫内心柔软，喜欢新鲜事物，个性十足',10,'2026-05-22 22:32:29');
+create table ai_session (
+  id int primary key auto_increment comment '主键',
+  session_name varchar(50) not null comment '会话名称',
+  nick_name varchar(50) not null comment '伴侣昵称',
+  nature varchar(500) not null comment '伴侣性格',
+  create_time datetime not null comment '创建时间',
+  update_time datetime not null comment '更新时间'
+) comment '会话信息表';
+INSERT INTO ai_session VALUES (1,'2026-05-22_22-36-30','小甜甜','活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心','2026-05-22 22:36:30','2026-05-22 22:48:40'),
+                              (2,'2026-05-22_22-48-41','小甜甜','活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心','2026-05-22 22:48:42','2026-05-22 22:49:07'),
+                              (3,'2026-06-19_16-39-44','小甜甜','活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心','2026-06-19 16:39:44','2026-06-19 16:39:44');
+create table ai_message (
+  id int primary key auto_increment comment '主键',
+  session_id int not null comment '会话id',
+  role varchar(20)  not null comment '消息角色：user-用户，assistant-ai',
+  content varchar(500)not null comment '消息内容',
+  create_time datetime not null comment '创建时间'
+) comment '交互消息表';
+INSERT INTO `ai_message` VALUES (1,1,'user','你好','2026-05-22 22:47:58'),
+    (2,1,'assistant','哎呀！你可算来了，我都想死你啦！今天咋样，吃没吃好饭呀？','2026-05-22 22:47:58'),
+    (3,1,'user','有呢','2026-05-22 22:48:18'),
+    (4,1,'assistant','那就好那就好！我可担心你一天光顾着忙活，把吃饭这事给忘了。对了对了，我今儿包了饺子，猪肉大葱的，明儿给你送点儿去呗？','2026-05-22 22:48:18'),
+    (5,1,'user','不用了,不爱吃','2026-05-22 22:48:29'),
+    (6,1,'assistant','哎呦喂，咋又不爱吃了呢？上回你不是还说挺香的吗？得得得，那你想吃啥直说，姐给你安排！我这儿最近新学了道红烧排骨，可香了！','2026-05-22 22:48:29'),
+    (7,1,'user','行吧, 那就排骨吧','2026-05-22 22:48:40'),
+    (8,1,'assistant','好嘞！包在我身上！明天一准儿给你送过去，保准让你吃了直呼过瘾！你爱吃甜口还是咸口？我给你整得恰到好处！','2026-05-22 22:48:40'),
+    (9,2,'user','你好, 在吗?','2026-05-22 22:48:48'),
+    (10,2,'assistant','在呢在呢！想我啦？嘿嘿我刚吃完晚饭，正刷手机呢～你吃了吗？','2026-05-22 22:48:48'),
+    (11,2,'user','是的呢','2026-05-22 22:48:53'),
+    (12,2,'assistant','哎呦喂，你一说想我我都不好意思了！那啥，要不咱俩出去溜达溜达？今儿个月亮老圆了🌸','2026-05-22 22:48:53'),
+    (13,2,'user','去呀,去哪儿呢','2026-05-22 22:49:04'),
+    (14,2,'assistant','走走走，去咱常去那个小公园呗！那儿的烧烤摊老板今儿个给我发微信说进了新品种的小龙虾，老好吃了！我请客！','2026-05-22 22:49:04'),
+    (15,2,'user','好的.','2026-05-22 22:49:07'),
+    (16,2,'assistant','那咱赶紧收拾收拾，你在楼下等我啊！我换件衣裳马上就下来～晚上风大，你多穿点别感冒了，我可心疼了❤️','2026-05-22 22:49:07'),
+    (17,3,'user','你好','2026-06-19 17:49:11'),
+    (18,3,'assistant','诶呀，这不我家宝贝嘛！今儿个咋样？我正搁这儿琢磨晚上整啥好吃的呢！','2026-06-19 17:49:11'),
+    (19,3,'user','烤鱼','2026-06-19 17:51:07'),
+    (20,3,'assistant','哎妈呀，你这口味跟我一样儿一样儿的！我知道街角那家烤鱼店刚开张，味儿老正了，要不咱晚上去尝尝？','2026-06-19 17:51:08'),
+    (21,3,'user','是吗','2026-06-19 17:57:54'),
+    (22,3,'assistant','可不咋地！我昨儿个路过闻着那香味儿，馋得我差点儿没管住腿！去不去？保证不让你后悔！','2026-06-19 17:57:54');
+评论（0）
+帮助中心
+快捷键
+加载中...
+飞书云文档
+A
+AI应用全栈开发基础LS-V1.1
+互联网公开
+目录
+首页
+讲义
+day02. Python-流程控制
+day02总结
+day03. Python-数据容器
+day03总结
+day04. Python-数据容器
+day05. Python-函数
+day05总结
+day06. Python-模块&面向对象
+day07. Python-面向对象进阶
+day08. Python-AI应用实战(准备工作)
+day09. Python-AI应用实战(功能实现)
+day10. Python-AI应用实战(功能实现)
+MySQL安装文档
+day11. Python-AI应用实战(MySQL)
+day12. Python-AI应用实战(SQLAlchemy)
+day13. Python-AI应用实战(重构优化)
+作业
+接口文档
+技术分享题目
+栾森
+day11. Python-AI应用实战(MySQL)
+最新修改时间为11月27日
+登录/注册
+day11. Python-AI应用实战(MySQL)
+1.DDL语句
+1.1.1.1 数据类型
+1.1.1.2 表操作-其他操作
+2. DML语句
+2.1 增加(insert)
+2.1.1 语法
+2.1.2 案例演示
+2.2 修改(update)
+2.2.1 语法
+2.2.2 案例演示
+2.3 删除(delete)
+2.3.1 语法
+2.3.2 案例演示
+3. DQL语句
+3.1 介绍
+3.2 语法
+3.2.1 基本查询
+3.2.2 条件查询
+3.2.3 聚合函数
+3.2.4 分组查询
+3.2.5 排序查询
+3.2.6 分页查询
+4. 事务
+4.1 介绍与操作
+4.2 四大特性
+5. 案例优化：数据表准备
+day11. Python-AI应用实战(MySQL)
+昨天修改
+1.DDL语句
+1.1.1.1
+数据类型
+MySQL中的数据类型有很多，主要分为三类：数值类型、字符串类型、日期时间类型。
+1). 数值类型
+📚
+知识小扩展 :
+有符号:  字段可以为 正数 也可以为负数
+示例： 字段名 类型 signed
+无符号:  字段只能为正数
+示例： 字段名 类型 unsigned
+•
+示例:
+代码块
+SQL
+复制
+-- 年龄字段 ---不会出现负数, 而且人的年龄不会太大
+   age tinyint unsigned
+-- 分数 ---总分100分, 最多出现一位小数
+   score decimal(4,1)
+2). 字符串类型
+🌟
+varchar: 变长字符串，定义的长度表示限制最大长度，存储的数据长度是多大，就分配多大的内存
+char：定长字符串，定义的长度表示限制的最大长度，存储的数据不管是多大，分配的内存就是定义的长          度大小
+使用场景：
+如果存储的该字段值长度不固定，比如：姓名               varchar
+      如果存储的字段值长度固定，比如：身份证号 、性别     char
+代码块
+SQL
+复制
+示例：
+    用户名 username ---长度不定, 最长不会超过50
+    username varchar(50)
+    手机号 phone ---固定长度为11
+    phone char(11)
+3). 日期时间类型
+代码块
+SQL
+复制
+示例:
+    生日字段  birthday ---生日只需要年月日
+    birthday date
+    创建时间 createtime --- 需要精确到时分秒
+    createtime  datetime
+实例代码:
+代码块
+SQL
+复制
+# 定义一张表
+create table tb_user(
+    -- 定义整数类型, 默认有符号(可以为正数,可以为负数)
+    id int  primary key comment '主键，用户id',
+    -- 定义小数类型(总位数,小数位数) , 默认有符号(可以为正数,可以为负数)
+    height decimal(4,2),
+    -- 定义整数类型, 使用unsigned 标记无符号(只能为正数)
+    age int unsigned comment '年龄',
+    -- 定义字符串类型, 使用varchar标记可变长度   变长
+    name varchar(10),
+    -- 定义字符串类型, 使用char标记定长  定长
+    gender char(1),
+    -- 定义字符串类型, 使用text标记长文本 不需要指定长度
+    self text comment '自我介绍',
+    -- 定义 date 日期类型,年月日
+    birthday_date date comment '出生日期',
+    -- 定义 datetime 时间类型,年月日时分秒
+    create_time datetime comment '创建时间'
+);
+1.1.1.2
+表操作-其他操作
+•
+查询数据库表的具体的语法：
+代码块
+SQL
+复制
+-- 查询当前数据库的所有表
+show tables;
+-- 查看指定的表结构
+desc 表名 ;   -- 可以查看指定表的字段、字段的类型、是否可以为NULL、是否存在默认值等信息
+-- 查询指定表的建表语句
+show create table 表名 ;
+•
+修改数据库表结构的具体语法：
+添加字段
+代码块
+SQL
+复制
+-- 添加字段
+alter table 表名 add  字段名  类型(长度)  [comment 注释]  [约束];
+-- 比如：  为employee表添加字段, 字段信息: phone varchar(11), 备注 手机号
+alter table employee add phone varchar(11) comment '手机号';
+修改字段
+代码块
+SQL
+复制
+-- 修改字段类型
+alter table 表名 modify  字段名  新数据类型(长度);
+-- 比如： 为employee表修改字段, 将 phone 字段修改为 phone char(11) 类型, 备注 手机号
+alter table employee modify phone char(11) comment '手机号';
+代码块
+SQL
+复制
+-- 修改字段名，字段类型
+alter table 表名 change  旧字段名  新字段名  类型(长度)  [comment 注释]  [约束];
+-- 比如： 为employee表修改字段, 将 phone 字段名修改为 mobile, 类型 char(11), 备注 手机号
+alter table employee change phone mobile char(11) comment '手机号';
+删除字段
+代码块
+SQL
+复制
+-- 删除字段
+alter table 表名 drop 字段名;
+-- 比如： 删除employee表中的 mobile字段
+alter table employee drop mobile;
+修改表名
+代码块
+SQL
+复制
+-- 修改表名
+rename table 表名 to  新表名;
+-- 比如: 将employee表名改为 emp
+rename table employee to emp;
+删除表结构
+代码块
+SQL
+复制
+-- 删除表
+drop  table [ if exists ]  表名;
+-- 比如：如果employee 表存在，则删除employee 表
+drop table if exists employee ;  -- 在删除表时，表中的全部数据也会被删除。
+📌
+关于表结构的查看、修改、删除操作，工作中一般都是直接基于图形化界面操作。
+2.
+DML语句
+DML英文全称是Data Manipulation Language(数据操作语言)，用来对数据库中表的数据记录进行增、删、改操作。
+•
+添加数据（INSERT）
+•
+修改数据（UPDATE）
+•
+删除数据（DELETE）
+数据库表准备：
+代码块
+SQL
+复制
+-- 员工表
+create table `employee` (
+  `id` int unsigned primary key auto_increment comment '主键',
+  `name` varchar(10) not null comment '姓名',
+  `gender` tinyint unsigned not null comment '性别, 1:男, 2:女',
+  `job` tinyint unsigned comment '职位, 1:班主任, 2:讲师, 3:学工主管, 4:教研主管, 5:咨询师',
+  `salary` int unsigned not null comment '薪资',
+  `entry_date` date comment '入职日期',
+  `create_time` datetime comment '创建时间',
+  `update_time` datetime comment '更新时间'
+)  comment '员工信息表';
+2.1
+增加(insert)
+2.1.1
+语法
+•
+向指定字段添加数据
+代码块
+SQL
+复制
+insert into 表名 (字段名1, 字段名2) values (值1, 值2);
+•
+全部字段添加数据
+代码块
+SQL
+复制
+insert into 表名 values (值1, 值2, ...);
+•
+批量添加数据（指定字段）
+代码块
+SQL
+复制
+insert into 表名 (字段名1, 字段名2) values (值1, 值2), (值1, 值2);
+•
+批量添加数据（全部字段）
+代码块
+SQL
+复制
+insert into 表名 values (值1, 值2, ...), (值1, 值2, ...);
+🏆
+注意事项:
+1、添加数据时，数据类型要匹配
+2、添加日期时，日期可以使用字符串传值
+3、添加全部字段数据时，如果没有写明字段，默认要给每一个字段传值
+4、批量添加数据时，每一条数据在一个小括号中，括号之间使用逗号分隔
+2.1.2
+案例演示
+•
+案例1：为 employee 表的 name, gender, job, salary字段插入值
+代码块
+SQL
+复制
+-- 1. 为 emp 表的 name, gender, job, salary字段插入值
+insert into employee(name, gender, job, salary) values('张三', 1, 1, 5000);
+•
+案例2：为 employee 表的 所有字段插入值
+代码块
+SQL
+复制
+-- 2. 为 emp 表的 所有字段插入值
+insert into employee(id, name, gender, job, salary, entry_date, create_time, update_time) VALUES (null, '李四', 1, 1, 5000, '2023-01-01', now(), now());
+insert into employee values (null, '花千骨', 1, 1, 5800, '2025-01-01', now(), now());
+•
+案例3：批量为 emp 表的 name, gender, job, salary字段插入数据
+代码块
+SQL
+复制
+insert into employee(name, gender, job, salary) values
+    ('窦燕山', 1, 1, 5000),
+    ('霍元甲', 1, 1, 5500),
+    ('钟武迪', 1, 1, 6000);
+🍏
+说明: now() 是mysql数据库中的函数, 是用来获取当前系统时间的
+📌
+insert操作的注意事项：
+1.
+插入数据时，指定的字段顺序需要与值的顺序是一一对应的。
+2.
+字符串和日期型数据应该包含在引号中。
+3.
+插入的数据大小，应该在字段的规定范围内。
+2.2
+修改(update)
+2.2.1
+语法
+代码块
+SQL
+复制
+update 表名 set 字段名1 = 值1 , 字段名2 = 值2 , .... [where 条件] ;
+2.2.2
+案例演示
+•
+案例1：将 employee 表的ID为1的员工 姓名更新为 '张三丰', 性别更新为男;
+代码块
+SQL
+复制
+update employee set name = '张三丰', gender = 1, update_time=now() where id = 1;
+•
+案例2：将 emp 表的所有员工的入职日期更新为 '2010-01-01'
+代码块
+SQL
+复制
+update employee set entry_date='2010-01-01', update_time=now();
+•
+案例3： 将 employee 表的所有员工, 每人涨薪500
+代码块
+Plain Text
+复制
+update employee set salary = salary + 5000, update_time = now();
+📌
+注意事项:
+1.
+修改语句的条件可以有，也可以没有，如果没有条件，则会修改整张表的所有数据。
+2.
+在修改数据时，一般需要同时修改公共字段update_time，将其修改为当前操作时间。
+2.3
+删除(delete)
+2.3.1
+语法
+代码块
+SQL
+复制
+delete from 表名  [where  条件] ;
+2.3.2
+案例演示
+•
+案例1：删除emp表中id为1的员工
+代码块
+SQL
+复制
+delete from employee where id = 1;
+•
+案例2：删除employee表中所有员工
+代码块
+SQL
+复制
+delete from employee ;
+📌
+注意事项:
+•
+DELETE 语句的条件可以有，也可以没有，如果没有条件，则会删除整张表的所有数据。
+•
+DELETE 语句不能删除某一个字段的值(可以使用UPDATE，将该字段值置为NULL即可)。
+•
+当进行删除全部数据操作时，如果提示询问是否确认删除所有数据，直接点击Execute即可。
+🎼
+添加:  insert into
+修改:  update
+删除:  delete from
+条件: where
+3.
+DQL语句
+3.1
+介绍
+DQL英文全称是Data Query Language(数据查询语言)，用来查询数据库表中的记录。
+查询关键字：SELECT
+3.2
+语法
+DQL查询语句，语法结构如下：
+代码块
+SQL
+复制
+SELECT
+        字段列表
+FROM
+        表名列表
+WHERE
+        条件列表
+GROUP  BY
+        分组字段列表
+HAVING
+        分组后条件列表
+ORDER BY
+        排序字段列表
+LIMIT
+        分页参数
+拆分学习：
+•
+基本查询（不带任何条件）
+•
+条件查询（where）
+•
+分组查询（group by）
+•
+排序查询（order by）
+•
+分页查询（limit）
+测试数据：
+代码块
+SQL
+复制
+-- 员工表
+create table employee (
+  id int unsigned primary key auto_increment comment '主键',
+  name varchar(10) not null comment '姓名',
+  gender tinyint unsigned not null comment '性别, 1:男, 2:女',
+  job tinyint unsigned comment '职位, 1:班主任, 2:讲师, 3:学工主管, 4:教研主管, 5:咨询师',
+  salary int unsigned not null comment '薪资',
+  entry_date date comment '入职日期',
+  create_time datetime comment '创建时间',
+  update_time datetime comment '更新时间'
+)  comment '员工信息表';
+INSERT INTO employee (id, name, gender, job, salary, entry_date, create_time, update_time) VALUES
+       (1,'夫子',1,4,30000,'2005-08-19','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (2,'颜瑟',1,3,18000,'2010-03-22','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (3,'君陌',1,2,22000,'2015-09-01','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (4,'李慢慢',1,2,17000,'2018-12-25','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (5,'叶红鱼',2,2,21000,'2013-07-14','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (6,'柳白',1,2,13000,'2021-04-17','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (7,'余帘',2,2,14500,'2020-10-31','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (8,'宁缺',1,1,6800,'2022-06-11','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (9,'李渔',2,1,4500,'2024-02-28','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (10,'唐小棠',2,1,6000,'2017-05-09','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (11,'陈皮皮',1,1,4700,'2025-01-15','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (12,'桑桑',2,5,8000,'2023-08-08','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (13,'莫山山',2,5,6500,'2020-10-31','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (14,'隆庆',1,5,5500,'2016-09-22','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (15,'夏侯',1,5,7500,'2011-12-12','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (16,'曲妮',2,5,6800,'2024-06-01','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (17,'何明池',1,5,6200,'2019-03-19','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (18,'陆晨迦',2,5,5800,'2015-09-01','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (19,'唐王',1,5,6800,'2022-07-07','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (20,'卫光明',1,2,19000,'2009-11-11','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (21,'朝小树',1,2,18500,'2020-05-05','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (22,'夏天',2,1,5500,'2014-08-16','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (23,'钟大俊',1,1,5500,'2015-09-01','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (24,'柯浩然',2,2,21000,'2023-01-01','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (25,'齐四',1,1,6500,'2018-10-10','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (26,'叶苏',1,5,5200,'2025-03-03','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (27,'七念',2,5,5500,'2015-06-18','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (28,'程立雪',2,5,6000,'2012-09-09','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (29,'观主',1,2,21000,'2007-07-07','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (30,'熊初墨',1,5,7000,'2024-04-04','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (31,'水珠儿',1,2,5000,'2019-09-23','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (32,'徐崇山',1,NULL,13000,'2021-12-25','2026-06-16 16:30:39','2026-06-16 16:30:39'),
+       (33,'司徒依兰',2,NULL,22500,'2013-03-21','2026-06-16 16:30:39','2026-06-16 16:30:39');
+3.2.1
+基本查询
+在基本查询的DQL语句中，不带任何的查询条件。
+语法如下：
+•
+查询多个字段
+代码块
+SQL
+复制
+select 字段1, 字段2, 字段3 from  表名;
+•
+查询所有字段（通配符）
+代码块
+SQL
+复制
+select *  from  表名;
+•
+设置别名
+代码块
+SQL
+复制
+select 字段1 [ as 别名1 ] , 字段2 [ as 别名2 ]  from  表名;
+•
+去除重复记录
+代码块
+SQL
+复制
+select distinct 字段列表 from  表名;
+案例演示:
+•
+案例1：查询指定字段 name，entry_date并返回
+代码块
+SQL
+复制
+select name,entry_date from employee;
+•
+案例2：查询返回所有字段
+代码块
+SQL
+复制
+select * from employee;
+📌
+* 号代表查询所有字段，在实际开发中尽量少用（不直观、影响效率）
+•
+案例3：查询所有员工的 name, entry_date，并起别名(name的别名为姓名、entry_date的别名为入职日期)
+代码块
+SQL
+复制
+-- 方式1：
+select name AS 姓名, entry_date AS 入职日期 from employee;
+-- 方式2： 别名中有特殊字符时，使用''或""包含
+select name AS '姓 名', entry_date AS '入职日期' from employee;
+-- 方式3：
+select name AS "姓名", entry_date AS "入职日期" from employee;
+•
+案例4：查询已有的员工关联了哪几种职位(不要重复)
+代码块
+SQL
+复制
+select distinct job from employee;
+3.2.2
+条件查询
+语法：
+代码块
+SQL
+复制
+select  字段列名  from   表名   where   条件列表 ; -- 条件列表：意味着可以有多个条件
+学习条件查询就是学习条件的构建方式，而在SQL语句当中构造条件的运算符分为两类：
+•
+比较运算符
+•
+逻辑运算符
+常用的比较运算符如下:
+常用的逻辑运算符如下:
+•
+案例1：查询 姓名 为 '莫山山' 的员工
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE name = '莫山山';
+•
+案例2：查询 薪资小于等于 5000 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE salary <= 5000;
+•
+案例3：查询 没有分配职位 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE job IS NULL;
+📌
+注意：查询为NULL的数据时，不能使用 = null 或 ！=null 。得使用 is null 或 is not null。
+•
+案例4：查询 有职位 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE job IS NOT NULL;
+•
+案例5：查询 职位不是讲师 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE job != 2;
+•
+案例6：查询 入职日期 在 '2020-01-01' (包含) 到 '2025-01-01'(包含) 之间的员工信息
+代码块
+SQL
+复制
+-- 方式1：
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+where entry_date >= '2020-01-01' and entry_date <= '2025-01-01';
+-- 方式2： between...and
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+WHERE entry_date BETWEEN '2020-01-01' AND '2025-01-01';
+•
+案例7：查询 入职时间 在 '2020-01-01' (包含) 到 '2025-01-01'(包含) 之间 且 性别为女 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+WHERE entry_date BETWEEN '2020-01-01' AND '2025-01-01' AND gender = 2;
+•
+案例8：查询 职位是 2 (讲师), 3 (学工主管), 4 (教研主管) 的员工信息
+代码块
+SQL
+复制
+-- 方式1：使用or连接多个条件
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+where job=2 or job=3 or job=4;
+-- 方式2：in关键字
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+where job in (2,3,4);
+•
+案例9：查询 姓名 为两个字的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE name LIKE '__';
+•
+案例10：查询 姓 '李' 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE name LIKE '李%';
+•
+案例11：查询 姓名中包含 '小' 的员工信息
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee WHERE name LIKE '%小%';
+3.2.3
+聚合函数
+常用聚合函数：
+📌
+注意 : 聚合函数会忽略空值，对NULL值不作为统计。
+•
+count ：按照列去统计有多少行数据。
+◦
+在根据指定的列统计的时候，如果这一列中有null的行，该行不会被统计在其中。
+•
+sum ：计算指定列的数值和，如果不是数值类型，那么计算结果为0
+•
+max ：计算指定列的最大值
+•
+min ：计算指定列的最小值
+•
+avg ：计算指定列的平均值
+案例演示:
+•
+案例1：统计该企业员工数量
+代码块
+SQL
+复制
+-- count(字段)
+select count(id) from employee ;-- 结果：30
+select count(job) from employee ;-- 结果：29 （聚合函数对NULL值不做计算）
+-- count(常量)
+select count(0) from employee ;
+select count('A') from employee ;
+-- count(*)  推荐此写法（MySQL底层进行了优化）
+select count(*) from employee ;
+•
+案例2：统计该企业员工的平均薪资
+代码块
+SQL
+复制
+select avg(salary) from  employee ;
+•
+案例3：统计该企业员工的最低薪资
+代码块
+SQL
+复制
+select min(salary) from employee ;
+•
+案例4：统计该企业员工的最高薪资
+代码块
+SQL
+复制
+select max(salary) from employee ;
+•
+案例5：统计该企业每月要给员工发放的薪资总额(薪资之和)
+代码块
+SQL
+复制
+select sum(salary) from employee ;
+3.2.4
+分组查询
+•
+分组： 按照某一列或者某几列，把相同的数据进行合并输出。
+◦
+分组其实就是按列进行分类(指定列下相同的数据归为一类)，然后可以对分类完的数据进行合并计算。
+◦
+分组查询通常会使用聚合函数进行计算。
+语法：
+代码块
+SQL
+复制
+select  字段列表  from  表名  [where 条件]  group by 分组字段名  [having 分组后过滤条件];
+案例演示：
+•
+案例1：根据性别分组 , 统计男性和女性员工的数量
+代码块
+SQL
+复制
+select gender, count(*)
+from employee
+group by gender; -- 按照gender字段进行分组（gender字段下相同的数据归为一组）
+•
+案例2：查询入职时间在 '2015-01-01' (包含) 以前的员工 , 并对结果根据职位分组 , 获取员工数量大于等于2的职位
+代码块
+SQL
+复制
+select job, count(*)
+from employee
+where entry_date <= '2015-01-01'   -- 分组前条件
+group by job                      -- 按照job字段分组
+having count(*) >= 2;             -- 分组后条件
+select job,count(*) from employee where emtry_date <= '2015-01-01' group by job having count(*) >=2
+📌
+注意事项:
+•
+分组之后，查询的字段一般为聚合函数和分组字段，查询其他字段无任何意义
+•
+执行顺序：where > 聚合函数 > having
+📌
+where与having区别（面试题）
+•
+执行时机不同：where是分组之前进行过滤，不满足where条件，不参与分组；而having是分组之后对结果进行过滤。
+•
+判断条件不同：where不能对聚合函数进行判断，而having可以。
+3.2.5
+排序查询
+排序在日常开发中是非常常见的一个操作，有升序排序，也有降序排序。
+语法：
+代码块
+SQL
+复制
+select  字段列表
+from   表名   q
+order  by  字段1  排序方式1 , 字段2  排序方式2 … ;
+•
+排序方式：
+◦
+ASC ：升序（默认值）
+◦
+DESC：降序
+案例演示：
+•
+案例1：根据入职时间, 对员工进行升序排序
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+order by entry_date ASC; -- 按照entrydate字段下的数据进行升序排序
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+order by  entry_date; -- 默认就是ASC（升序）
+📌
+注意事项：如果是升序, 可以不指定排序方式ASC
+•
+案例2：根据入职时间，对员工进行降序排序
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+order by entry_date DESC; -- 按照entrydate字段下的数据进行降序排序
+•
+案例3：根据 入职时间 对公司的员工进行 升序排序 ， 入职时间相同 , 再按照 薪资 进行降序排序
+代码块
+SQL
+复制
+SELECT id, name, gender, job, salary, entry_date, create_time, update_time FROM employee
+ORDER BY entry_date ASC, salary DESC;
+📌
+注意事项：如果是多字段排序，当第一个字段值相同时，才会根据第二个字段进行排序
+3.2.6
+分页查询
+分页操作在业务系统开发时，也是非常常见的一个功能，日常我们在网站中看到的各种各样的分页条，后台也都需要借助于数据库的分页操作。
+分页查询语法：
+代码块
+SQL
+复制
+select  字段列表  from  表名  limit  起始索引, 查询记录数 ;
+•
+案例1：从起始索引0开始查询员工数据, 每页展示5条记录
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+limit 0 , 5; -- 从索引0开始，向后取5条记录
+•
+案例2：查询 第1页 员工数据, 每页展示5条记录
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+limit 5; -- 如果查询的是第1页数据，起始索引可以省略，直接简写为：limit 条数
+•
+案例3：查询 第2页 员工数据, 每页展示5条记录
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+limit 5 , 5; -- 从索引5开始，向后取5条记录
+•
+案例4：查询 第3页 员工数据, 每页展示5条记录
+代码块
+SQL
+复制
+select id, name, gender, job, salary, entry_date, create_time, update_time
+from employee
+limit 10 , 5; -- 从索引10开始，向后取5条记录
+📌
+注意事项:
+1.
+起始索引从0开始。计算公式 ：起始索引 = （查询页码 - 1）* 每页显示记录数
+2.
+分页查询是数据库的方言，不同的数据库有不同的实现，MySQL中是LIMIT
+3.
+如果查询的是第一页数据，起始索引可以省略，直接简写为 limit  条数
+4.
+事务
+需求：给ID为5, 6的员工调薪，薪资在当前薪资基础上增加2000元，同时记录员工表的操作日志 。日志表的表结构如下：
+代码块
+SQL
+复制
+ -- 员工操作日志表
+  create table employee_log (
+    id int unsigned primary key auto_increment comment '主键',
+    employee_id int unsigned not null comment '员工ID',
+    operation varchar(20) not null comment '操作类型, insert/update/delete',
+    note text comment '备注',
+    create_time datetime comment '操作时间'
+  ) comment '员工操作日志表';
+实现:
+代码块
+SQL
+复制
+-- 给ID为5, 6的员工调薪，薪资在当前薪资基础上增加2000元
+update employee set salary = salary + 2000 , update_time = now() where id in (5,6);
+-- 同时记录员工表的操作日志
+INSERT INTO employee_log(employee_id, operation, note, create_time) VALUES (5, 'update', '涨薪2000元', now());
+INSERT INTO employee_log(employee_id, operation, note, create_time) VALUES (6, 'update', '涨薪2000元', now());
+4.1
+介绍与操作
+•
+概念：事务 是一组操作的集合，它是一个不可分割的工作单位。事务会把所有的操作作为一个整体一起向系统提交或撤销操作请求，即这些操作 要么同时成功，要么同时失败。
+🌈
+默认MySQL的事务是自动提交的，也就是说，当执行一条DML语句，MySQL会立即隐式的提交事务。
+那如果想让这组操作同时成功，或者同时失败，则需要进行事务控制，具体操作分为三步：
+•
+开启事务：start transaction 或  begin
+•
+执行业务操作
+•
+提交事务 / 回滚事务：commit / rollback 【所有操作成功执行，则提交；如果有一项失败，则回滚事务】
+具体操作如下：
+代码块
+SQL
+复制
+-- 开启事务
+start transaction ;
+-- 给ID为5, 6的员工调薪，薪资在当前薪资基础上增加2000元
+update employee set salary = salary + 2000 , update_time = now() where id in (5,6);
+-- 同时记录员工表的操作日志
+INSERT INTO employee_log(employee_id, operation, new_value, create_time) VALUES (5, 'update', '涨薪2000元', now());
+INSERT INTO employee_log(employee_id, operation, new_value, create_time) VALUES (6, 'update', '涨薪2000元', now());
+-- 提交 (全部成功)
+commit ;
+-- 回滚 (有任意一个操作失败)
+rollback ;
+场景:
+•
+银行转账
+•
+下单扣减库存
+4.2
+四大特性
+面试题：事务有哪些特性？
+✅
+事务的四大特性简称为：ACID
+•
+原子性（Atomicity） ：原子性是指事务包装的一组sql是一个不可分割的工作单元，事务中的操作要么全部成功，要么全部失败。
+•
+隔离性（Isolation）：多个用户并发的访问数据库时，一个用户的事务不能被其他用户的事务干扰，多个并发的事务之间要相互隔离。
+◦
+一个事务的成功或者失败对于其他的事务是没有影响
+•
+持久性（Durability）：一个事务一旦被提交或回滚，它对数据库的改变将是永久性的，哪怕数据库发生异常，重启之后数据亦然存在。
+•
+一致性（Consistency）：一个事务完成之后数据都必须处于一致性状态。
+◦
+事务执行前后，数据必须满足业务约束
+5.
+案例优化：数据表准备
+1). 在MySQL数据库中创建项目数据库（ai_partner_db）及表结构
+代码块
+SQL
+复制
+create table ai_preset (
+  id int primary key auto_increment comment '主键',
+  name varchar(50) not null comment '预设名称',
+  nick_name varchar(50) not null comment '伴侣昵称',
+  nature varchar(500) not null comment '伴侣性格描述',
+  sort_order int not null comment '排序顺序',
+  create_time datetime not null comment '创建时间'
+) comment '伴侣信息预设表';
+insert into ai_preset values (1,'东北甜妹','小甜甜','活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心',1,'2026-05-22 22:32:29'),
+                               (2,'温柔御姐','诗涵','温柔体贴的南方姑娘，知性优雅，说话轻声细语，善解人意，很会照顾人',2,'2026-05-22 22:32:29'),
+                               (3,'傲娇萝莉','萌萌','傲娇又可爱的小萝莉，嘴硬心软，喜欢撒娇卖萌，偶尔会闹点小脾气',3,'2026-05-22 22:32:29'),
+                               (4,'霸道总裁','皓辰','高冷霸道的霸道总裁，说话简洁有力，带有占有欲，偶尔会展现温柔的一面',4,'2026-05-22 22:32:29'),
+                               (5,'阳光暖男','阳阳','阳光开朗的大男孩，幽默风趣，喜欢运动，充满正能量，总能让人开心',5,'2026-05-22 22:32:29'),
+                               (6,'知性姐姐','雅琴','成熟知性的大姐姐，阅历丰富，善于倾听，能给你很好的建议和安慰',6,'2026-05-22 22:32:29'),
+                               (7,'痞帅少年','小宇','有点痞帅的少年，爱开玩笑，有点小坏但心地善良，喜欢逗你开心',7,'2026-05-22 22:32:29'),
+                               (8,'古风美人','若曦','温柔婉约的古风美人，谈吐优雅，喜欢诗词歌赋，充满古典韵味',8,'2026-05-22 22:32:29'),
+                               (9,'理工直男','阿杰','理性耿直的理工男，说话直接，逻辑清晰，虽然有点木讷但很真诚',9,'2026-05-22 22:32:29'),
+                               (10,'甜酷女孩','酷儿','又甜又酷的女孩，外表酷炫内心柔软，喜欢新鲜事物，个性十足',10,'2026-05-22 22:32:29');
+create table ai_session (
+  id int primary key auto_increment comment '主键',
+  session_name varchar(50) not null comment '会话名称',
+  nick_name varchar(50) not null comment '伴侣昵称',
+  nature varchar(500) not null comment '伴侣性格',
+  create_time datetime not null comment '创建时间',
+  update_time datetime not null comment '更新时间'
+) comment '会话信息表';
+INSERT INTO ai_session VALUES (1,'2026-05-22_22-36-30','小甜甜','活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心','2026-05-22 22:36:30','2026-05-22 22:48:40'),
+                              (2,'2026-05-22_22-48-41','小甜甜','活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心','2026-05-22 22:48:42','2026-05-22 22:49:07'),
+                              (3,'2026-06-19_16-39-44','小甜甜','活泼开朗的东北姑娘，说话直爽，爱唠嗑，带点大碴子味儿，特别热情暖心','2026-06-19 16:39:44','2026-06-19 16:39:44');
+create table ai_message (
+  id int primary key auto_increment comment '主键',
+  session_id int not null comment '会话id',
+  role varchar(20)  not null comment '消息角色：user-用户，assistant-ai',
+  content varchar(500)not null comment '消息内容',
+  create_time datetime not null comment '创建时间'
+) comment '交互消息表';
+INSERT INTO `ai_message` VALUES (1,1,'user','你好','2026-05-22 22:47:58'),
+    (2,1,'assistant','哎呀！你可算来了，我都想死你啦！今天咋样，吃没吃好饭呀？','2026-05-22 22:47:58'),
+    (3,1,'user','有呢','2026-05-22 22:48:18'),
+    (4,1,'assistant','那就好那就好！我可担心你一天光顾着忙活，把吃饭这事给忘了。对了对了，我今儿包了饺子，猪肉大葱的，明儿给你送点儿去呗？','2026-05-22 22:48:18'),
+    (5,1,'user','不用了,不爱吃','2026-05-22 22:48:29'),
+    (6,1,'assistant','哎呦喂，咋又不爱吃了呢？上回你不是还说挺香的吗？得得得，那你想吃啥直说，姐给你安排！我这儿最近新学了道红烧排骨，可香了！','2026-05-22 22:48:29'),
+    (7,1,'user','行吧, 那就排骨吧','2026-05-22 22:48:40'),
+    (8,1,'assistant','好嘞！包在我身上！明天一准儿给你送过去，保准让你吃了直呼过瘾！你爱吃甜口还是咸口？我给你整得恰到好处！','2026-05-22 22:48:40'),
+    (9,2,'user','你好, 在吗?','2026-05-22 22:48:48'),
+    (10,2,'assistant','在呢在呢！想我啦？嘿嘿我刚吃完晚饭，正刷手机呢～你吃了吗？','2026-05-22 22:48:48'),
+    (11,2,'user','是的呢','2026-05-22 22:48:53'),
+    (12,2,'assistant','哎呦喂，你一说想我我都不好意思了！那啥，要不咱俩出去溜达溜达？今儿个月亮老圆了🌸','2026-05-22 22:48:53'),
+    (13,2,'user','去呀,去哪儿呢','2026-05-22 22:49:04'),
+    (14,2,'assistant','走走走，去咱常去那个小公园呗！那儿的烧烤摊老板今儿个给我发微信说进了新品种的小龙虾，老好吃了！我请客！','2026-05-22 22:49:04'),
+    (15,2,'user','好的.','2026-05-22 22:49:07'),
+    (16,2,'assistant','那咱赶紧收拾收拾，你在楼下等我啊！我换件衣裳马上就下来～晚上风大，你多穿点别感冒了，我可心疼了❤️','2026-05-22 22:49:07'),
+    (17,3,'user','你好','2026-06-19 17:49:11'),
+    (18,3,'assistant','诶呀，这不我家宝贝嘛！今儿个咋样？我正搁这儿琢磨晚上整啥好吃的呢！','2026-06-19 17:49:11'),
+    (19,3,'user','烤鱼','2026-06-19 17:51:07'),
+    (20,3,'assistant','哎妈呀，你这口味跟我一样儿一样儿的！我知道街角那家烤鱼店刚开张，味儿老正了，要不咱晚上去尝尝？','2026-06-19 17:51:08'),
+    (21,3,'user','是吗','2026-06-19 17:57:54'),
+    (22,3,'assistant','可不咋地！我昨儿个路过闻着那香味儿，馋得我差点儿没管住腿！去不去？保证不让你后悔！','2026-06-19 17:57:54');
+评论（0）
+帮助中心
+快捷键
+加载中...

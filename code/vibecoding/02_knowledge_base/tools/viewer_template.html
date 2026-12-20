@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python + AI应用开发 · 考试知识库</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --panel:#ffffff; --text:#1f2328; --sub:#57606a; --line:#e3e6ea;
+    --accent:#2f6feb; --accent-soft:#eaf1ff; --code-bg:#f3f4f6; --mark:#fff3b0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--text); font-size:15px; line-height:1.75;
+    display:flex; flex-direction:column;
+  }
+  header{
+    background:var(--panel); border-bottom:1px solid var(--line);
+    padding:10px 18px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    position:sticky; top:0; z-index:20;
+  }
+  .brand{font-weight:700; font-size:16px; letter-spacing:.2px; white-space:nowrap}
+  .brand span{color:var(--accent)}
+  .searchwrap{flex:1; min-width:240px; position:relative}
+  #q{
+    width:100%; padding:9px 12px 9px 34px; border:1px solid var(--line); border-radius:8px;
+    background:#fbfcfd; font-size:14px; outline:none; transition:.15s;
+  }
+  #q:focus{border-color:var(--accent); background:#fff; box-shadow:0 0 0 3px var(--accent-soft)}
+  .searchwrap::before{
+    content:"⌕"; position:absolute; left:11px; top:6px; font-size:17px; color:var(--sub);
+  }
+  .hint{font-size:12px; color:var(--sub); white-space:nowrap}
+  .layout{flex:1; display:flex; min-height:0}
+  aside{
+    width:250px; flex:0 0 250px; background:var(--panel); border-right:1px solid var(--line);
+    overflow-y:auto; padding:12px 8px 40px;
+  }
+  aside h4{margin:14px 10px 6px; font-size:12px; color:var(--sub); font-weight:600; letter-spacing:.5px}
+  .navitem{
+    display:block; padding:7px 10px; border-radius:6px; cursor:pointer; font-size:13.5px;
+    color:var(--text); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .navitem:hover{background:#f1f3f6}
+  .navitem.active{background:var(--accent-soft); color:var(--accent); font-weight:600}
+  .navitem small{color:var(--sub); font-weight:400}
+  main{flex:1; overflow-y:auto; padding:26px 40px 80px; min-width:0}
+  .doc{max-width:900px; margin:0 auto; background:var(--panel); border:1px solid var(--line);
+       border-radius:12px; padding:28px 38px 44px;}
+  .doc h1{font-size:26px; margin:.2em 0 .5em; padding-bottom:.4em; border-bottom:2px solid var(--accent-soft)}
+  .doc h2{font-size:20px; margin:1.6em 0 .6em; padding-left:10px; border-left:4px solid var(--accent)}
+  .doc h3{font-size:16.5px; margin:1.4em 0 .5em; color:#1a3f8f}
+  .doc h4{font-size:15px; margin:1.2em 0 .4em}
+  .doc p{margin:.55em 0}
+  .doc ul,.doc ol{margin:.4em 0 .7em; padding-left:1.7em}
+  .doc li{margin:.22em 0}
+  .doc blockquote{
+    margin:.8em 0; padding:.6em 1em; background:#f6f8fb; border-left:3px solid #b9c6da;
+    color:var(--sub); border-radius:0 6px 6px 0;
+  }
+  .doc blockquote p{margin:.2em 0}
+  .doc hr{border:none; border-top:1px dashed var(--line); margin:1.6em 0}
+  .doc code{
+    font-family:"Cascadia Code","Consolas","SF Mono",monospace;
+    background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:13px; color:#b3392b;
+  }
+  .codewrap{position:relative; margin:.8em 0}
+  .codewrap pre{
+    background:#1e2430; color:#e6edf3; padding:14px 16px; border-radius:8px; overflow-x:auto;
+    font-size:13px; line-height:1.6; margin:0;
+  }
+  .codewrap pre code{background:none; color:inherit; padding:0; font-size:13px}
+  .copybtn{
+    position:absolute; top:8px; right:8px; font-size:11px; color:#cfd8e3; background:rgba(255,255,255,.12);
+    border:none; border-radius:5px; padding:3px 8px; cursor:pointer; opacity:0; transition:.15s;
+  }
+  .codewrap:hover .copybtn{opacity:1}
+  .copybtn:hover{background:rgba(255,255,255,.25)}
+  table{border-collapse:collapse; width:100%; margin:.9em 0; font-size:13.5px; display:block; overflow-x:auto}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top}
+  th{background:#f2f5f9; font-weight:600}
+  tr:nth-child(even) td{background:#fafbfc}
+  .results{padding:24px 40px; max-width:960px; margin:0 auto}
+  .rcard{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 18px;
+    margin-bottom:12px; cursor:pointer; transition:.15s;
+  }
+  .rcard:hover{border-color:var(--accent); box-shadow:0 2px 10px rgba(47,111,235,.08)}
+  .rtitle{font-weight:600; font-size:15px; margin-bottom:4px; color:#12305e}
+  .rpath{font-size:12px; color:var(--sub); margin-bottom:6px}
+  .rsnip{font-size:13.5px; color:#333; max-height:5.4em; overflow:hidden}
+  mark{background:var(--mark); padding:0 1px; border-radius:2px}
+  .empty{color:var(--sub); text-align:center; padding:60px 0}
+  .rnum{font-size:12px; color:var(--sub); margin-bottom:12px}
+  .backtop{
+    position:fixed; right:26px; bottom:26px; width:40px; height:40px; border-radius:50%;
+    background:var(--panel); border:1px solid var(--line); cursor:pointer; font-size:16px;
+    color:var(--sub); display:none; place-items:center; box-shadow:0 2px 10px rgba(0,0,0,.06);
+  }
+  @media (max-width:860px){
+    aside{display:none} main{padding:16px} .doc{padding:18px 16px 30px} .results{padding:16px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Python <span>+</span> AI应用开发 · 考试知识库</div>
+  <div class="searchwrap"><input id="q" placeholder="搜索考点，多个关键词用空格分隔（如：字典 key、group by、Depends）" autocomplete="off"></div>
+  <div class="hint" id="hint">共 15 篇 · 离线可用</div>
+</header>
+<div class="layout">
+  <aside id="nav"></aside>
+  <main id="main"><div class="doc" id="doc"></div></main>
+</div>
+<button class="backtop" id="backtop" title="回到顶部">↑</button>
+<script id="kbdata" type="application/json">__DATA__</script>
+<script>
+const DOCS = JSON.parse(document.getElementById('kbdata').textContent);
+
+/* ---------- 极简 Markdown 渲染 ---------- */
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function inline(s){
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, (m,a)=>'<code>'+a+'</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+  return s;
+}
+function renderMD(md){
+  const lines = md.split('\n');
+  let out = [], i = 0, listStack = [];
+  const isTableSep = s => /^\s*\|?[\s:-]*-[\s|:-]*\|?\s*$/.test(s) && s.includes('-');
+  const closeLists = (indent)=>{ /* 关闭缩进 >= indent 的列表 */ 
+    while(listStack.length && listStack[listStack.length-1] >= indent){ out.push('</li></ul>'); listStack.pop(); }
+  };
+  while(i < lines.length){
+    let ln = lines[i];
+    // 代码块
+    if(/^```/.test(ln)){
+      const lang = ln.slice(3).trim();
+      let buf = []; i++;
+      while(i < lines.length && !/^```/.test(lines[i])){ buf.push(lines[i]); i++; }
+      i++;
+      closeLists(0);
+      out.push('<div class="codewrap"><button class="copybtn">复制</button><pre><code data-lang="'+esc(lang)+'">'+esc(buf.join('\n'))+'</code></pre></div>');
+      continue;
+    }
+    // 表格
+    if(/^\s*\|/.test(ln) && i+1 < lines.length && isTableSep(lines[i+1])){
+      closeLists(0);
+      const head = ln.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+      i += 2;
+      let rows = [];
+      while(i < lines.length && /^\s*\|/.test(lines[i])){
+        rows.push(lines[i].trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));
+        i++;
+      }
+      let t = '<table><thead><tr>'+head.map(h=>'<th>'+inline(h)+'</th>').join('')+'</tr></thead><tbody>';
+      rows.forEach(r=>{ t += '<tr>'+r.map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>'; });
+      out.push(t+'</tbody></table>');
+      continue;
+    }
+    // 标题
+    let m = ln.match(/^(#{1,6})\s+(.*)$/);
+    if(m){ closeLists(0); out.push('<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>'); i++; continue; }
+    // 分隔线
+    if(/^\s*---+\s*$/.test(ln)){ closeLists(0); out.push('<hr>'); i++; continue; }
+    // 引用
+    if(/^\s*>\s?/.test(ln)){
+      closeLists(0);
+      let buf = [];
+      while(i < lines.length && /^\s*>\s?/.test(lines[i])){ buf.push(lines[i].replace(/^\s*>\s?/,'')); i++; }
+      out.push('<blockquote>'+buf.map(b=>'<p>'+inline(b)+'</p>').join('')+'</blockquote>');
+      continue;
+    }
+    // 列表
+    let lm = ln.match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+    if(lm){
+      const indent = lm[1].length;
+      const ordered = /\d+\./.test(lm[2]);
+      if(!listStack.length || indent > listStack[listStack.length-1]){
+        out.push(ordered?'<ol>':'<ul>');
+        listStack.push(indent);
+        out.push('<li>'+inline(lm[3]));
+      } else {
+        closeLists(indent+1);
+        out.push('</li><li>'+inline(lm[3]));
+      }
+      i++;
+      // 吃掉列表项的续行
+      while(i < lines.length && lines[i].trim() && !/^(\s*)([-*+]|\d+\.)\s+/.test(lines[i]) && !/^```/.test(lines[i]) && !/^#{1,6}\s/.test(lines[i]) && !/^\s*\|/.test(lines[i])){
+        out.push('<br>'+inline(lines[i].trim())); i++;
+      }
+      continue;
+    }
+    // 空行
+    if(!ln.trim()){ i++; continue; }
+    // 普通段落
+    closeLists(0);
+    let p = [];
+    while(i < lines.length && lines[i].trim() && !/^(#{1,6}\s|```|\s*\||\s*>|\s*[-*+]\s|\s*\d+\.\s|---)/.test(lines[i])){
+      p.push(lines[i].trim()); i++;
+    }
+    out.push('<p>'+inline(p.join(' '))+'</p>');
+  }
+  closeLists(0);
+  return out.join('\n');
+}
+
+/* ---------- 导航 ---------- */
+const nav = document.getElementById('nav');
+function buildNav(){
+  let html = '<h4>总览</h4>';
+  const overview = DOCS.filter(d=>d.id.startsWith('00')||d.id.startsWith('90'));
+  const days = DOCS.filter(d=>/^\d\d_/.test(d.id) && !d.id.startsWith('00') && !d.id.startsWith('90'));
+  overview.forEach(d=>{ html += `<a class="navitem" data-id="${d.id}">${d.nav}</a>`; });
+  html += '<h4>分天讲义</h4>';
+  days.forEach(d=>{ html += `<a class="navitem" data-id="${d.id}">${d.nav}</a>`; });
+  nav.innerHTML = html;
+  nav.querySelectorAll('.navitem').forEach(a=>{
+    a.onclick = ()=>{ location.hash = a.dataset.id; };
+  });
+}
+
+const main = document.getElementById('main');
+const docEl = document.getElementById('doc');
+const qEl = document.getElementById('q');
+
+function showDoc(id){
+  const d = DOCS.find(x=>x.id===id) || DOCS[0];
+  docEl.innerHTML = renderMD(d.md);
+  docEl.querySelectorAll('.copybtn').forEach(b=>{
+    b.onclick = ()=>{ navigator.clipboard.writeText(b.parentElement.querySelector('code').textContent); b.textContent='已复制'; setTimeout(()=>b.textContent='复制',1200); };
+  });
+  nav.querySelectorAll('.navitem').forEach(a=>a.classList.toggle('active', a.dataset.id===d.id));
+  main.scrollTop = 0;
+  document.getElementById('backtop').style.display='none';
+  qEl.value='';
+  document.getElementById('hint').textContent = '共 ' + DOCS.length + ' 篇 · 离线可用';
+}
+
+/* ---------- 搜索 ---------- */
+function sectionsOf(d){
+  // 按 ### 考点 / ## 分节切块
+  const parts = d.md.split(/\n(?=##\s)/);
+  const res = [];
+  parts.forEach((p, idx)=>{
+    const h = (p.match(/^##\s+(.*)$/m)||[,'概览'])[1];
+    const subs = p.split(/\n(?=###\s)/);
+    if(subs.length > 1){
+      res.push({title:h, text:p.split('\n').slice(0,3).join(' '), doc:d, key:d.id+'#'+idx});
+      subs.slice(1).forEach((s, j)=>{
+        const sh = (s.match(/^###\s+(.*)$/m)||[,''])[1];
+        res.push({title:sh || h, text:s, doc:d, key:d.id+'#'+idx+'_'+j, parent:h});
+      });
+    } else {
+      res.push({title:h, text:p, doc:d, key:d.id+'#'+idx});
+    }
+  });
+  return res;
+}
+let SECTIONS = [];
+function buildIndex(){ SECTIONS = DOCS.flatMap(sectionsOf); }
+
+function snippet(text, terms){
+  const plain = text.replace(/```[\s\S]*?```/g,' ')
+    .replace(/^\s*\|?[\s:|-]{3,}\|?\s*$/gm,' ')
+    .replace(/[#>*`|]/g,' ').replace(/\s+/g,' ');
+  let pos = -1;
+  for(const t of terms){ const p = plain.toLowerCase().indexOf(t); if(p >= 0 && (pos < 0 || p < pos)) pos = p; }
+  const start = Math.max(0, pos - 40);
+  let s = plain.slice(start, start + 200);
+  if(start > 0) s = '…' + s;
+  let h = esc(s);
+  terms.forEach(t=>{
+    if(!t) return;
+    h = h.replace(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'), '<mark>$1</mark>');
+  });
+  return h;
+}
+
+function doSearch(){
+  const q = qEl.value.trim();
+  if(!q){ showDocFromHash(); return; }
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const scored = [];
+  for(const s of SECTIONS){
+    const title = s.title.toLowerCase();
+    const body = s.text.toLowerCase();
+    let score = 0, ok = true;
+    for(const t of terms){
+      const inTitle = title.includes(t);
+      const cnt = (body.split(t).length - 1);
+      if(!inTitle && cnt === 0){ ok = false; break; }
+      score += (inTitle ? 40 : 0) + Math.min(cnt, 12);
+    }
+    if(ok) scored.push({s, score});
+  }
+  scored.sort((a,b)=>b.score-a.score);
+  const top = scored.slice(0, 30);
+  let html = `<div class="results"><div class="rnum">找到 ${scored.length} 个相关考点，显示前 ${top.length} 个</div>`;
+  if(!top.length){ html += '<div class="empty">没有匹配。试试更短的关键词，比如「切片」「group by」「yield」。</div>'; }
+  top.forEach(({s})=>{
+    html += `<div class="rcard" data-id="${s.doc.id}" data-scroll="${encodeURIComponent(s.title)}">
+      <div class="rtitle">${inline(s.title)}</div>
+      <div class="rpath">${s.doc.nav}${s.parent?' › '+esc(s.parent):''}</div>
+      <div class="rsnip">${snippet(s.text, terms)}</div>
+    </div>`;
+  });
+  html += '</div>';
+  main.innerHTML = html;
+  main.scrollTop = 0;
+  main.querySelectorAll('.rcard').forEach(c=>{
+    c.onclick = ()=>{
+      const id = c.dataset.id, title = decodeURIComponent(c.dataset.scroll);
+      showDoc(id);
+      const target = Array.from(docEl.querySelectorAll('h2,h3')).find(h=>h.textContent.trim()===title);
+      if(target) setTimeout(()=>{ target.scrollIntoView({block:'start'}); main.scrollTop -= 10; },30);
+      else location.hash = id;
+    };
+  });
+}
+
+qEl.addEventListener('input', ()=>{ clearTimeout(window.__t); window.__t = setTimeout(doSearch, 130); });
+window.addEventListener('hashchange', ()=>{ if(!qEl.value.trim()) showDocFromHash(); });
+main.addEventListener('scroll', ()=>{
+  document.getElementById('backtop').style.display = main.scrollTop > 600 ? 'grid' : 'none';
+});
+document.getElementById('backtop').onclick = ()=> main.scrollTo({top:0, behavior:'smooth'});
+
+function showDocFromHash(){
+  let id = DOCS[0].id;
+  try{ if(location.hash) id = decodeURIComponent(location.hash.slice(1)); }catch(e){}
+  if(!DOCS.some(d=>d.id===id)) id = DOCS[0].id;
+  showDoc(id);
+}
+buildNav(); buildIndex();
+showDocFromHash();
+</script>
+</body>
+</html>
