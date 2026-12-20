@@ -1,0 +1,30 @@
+# Test your FastAPI endpoints
+
+GET http://127.0.0.1:8000/api/contacts
+Accept: application/json
+
+###
+
+GET http://127.0.0.1:8000/api/contacts/1
+Accept: application/json
+
+###
+
+POST http://127.0.0.1:8000/api/contacts
+Content-Type: application/json
+
+{
+  "name": "张三",
+  "phone": "13800000000",
+  "qq": null,
+  "address": null,
+  "email": null,
+  "note": null
+}
+
+###
+
+DELETE http://127.0.0.1:8000/api/contacts/1
+Accept: application/json
+
+###

@@ -249,6 +249,9 @@ Desktop.ini
 *credential*
 config.local.*
 
+# ---------- Node ----------
+node_modules/
+
 # ---------- 大文件 ----------
 *.zip
 *.7z

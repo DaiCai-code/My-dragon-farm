@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通讯录管理</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📇</text></svg>" type="image/svg+xml">
+</head>
+<body>
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="app-container">
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部标题栏 -->
+            <header class="header">
+                <h1>📇 通讯录管理</h1>
+            </header>
+
+            <!-- 操作栏 -->
+            <div class="search-bar">
+                <button class="btn btn-primary" id="addContactBtn">
+                    <span>➕</span> 新增联系人
+                </button>
+            </div>
+
+            <!-- 联系人表格 -->
+            <div class="table-container">
+                <table class="contact-table" id="contactTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>姓名</th>
+                            <th>手机号</th>
+                            <th>QQ</th>
+                            <th>邮箱</th>
+                            <th>地址</th>
+                            <th>备注</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="contactTableBody">
+                        <!-- 动态生成 -->
+                    </tbody>
+                </table>
+
+                <!-- 空状态 -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <div class="empty-state-icon">📭</div>
+                    <div class="empty-state-text">暂无联系人数据</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 右侧项目介绍栏 -->
+        <aside class="info-sidebar">
+            <div class="info-header">
+                <h2>📇 项目介绍</h2>
+            </div>
+
+            <div class="info-content">
+                <div class="info-section">
+                    <p><strong>通讯录管理系统 是一款基于 FastAPI + SQLAlchemy 构建的轻量级联系人管理应用，支持联系人的增删改查操作。</strong></p>
+                </div>
+
+                <div class="info-section">
+                    <h3>✨ 功能特性</h3>
+                    <ul class="feature-list">
+                        <li><strong>查询联系人：</strong>查看所有联系人列表</li>
+                        <li><strong>新增联系人：</strong>填写信息快速添加联系人</li>
+                        <li><strong>编辑联系人：</strong>修改已有联系人的信息</li>
+                        <li><strong>删除联系人：</strong>一键删除不再需要的联系人</li>
+                    </ul>
+                </div>
+
+                <div class="info-section">
+                    <h3>📋 联系人字段</h3>
+                    <ul class="audience-list">
+                        <li><strong>姓名</strong> - 必填，联系人姓名</li>
+                        <li><strong>手机号</strong> - 必填，联系人手机号</li>
+                        <li><strong>QQ</strong> - 选填，QQ号码</li>
+                        <li><strong>地址</strong> - 选填，联系地址</li>
+                        <li><strong>邮箱</strong> - 选填，电子邮箱</li>
+                        <li><strong>备注</strong> - 选填，备注信息</li>
+                    </ul>
+                </div>
+
+                <div class="info-section footer-text">
+                    <p><strong>轻松管理你的通讯录，让联系人信息井井有条！</strong></p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 新增/编辑弹窗 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">新增联系人</h2>
+                <button class="btn btn-icon modal-close" id="modalClose">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="inputName">姓名 <span class="required">*</span></label>
+                    <input type="text" id="inputName" placeholder="请输入姓名">
+                </div>
+                <div class="form-group">
+                    <label for="inputPhone">手机号 <span class="required">*</span></label>
+                    <input type="text" id="inputPhone" placeholder="请输入手机号">
+                </div>
+                <div class="form-group">
+                    <label for="inputQQ">QQ</label>
+                    <input type="text" id="inputQQ" placeholder="请输入QQ号">
+                </div>
+                <div class="form-group">
+                    <label for="inputEmail">邮箱</label>
+                    <input type="email" id="inputEmail" placeholder="请输入邮箱">
+                </div>
+                <div class="form-group">
+                    <label for="inputAddress">地址</label>
+                    <input type="text" id="inputAddress" placeholder="请输入地址">
+                </div>
+                <div class="form-group">
+                    <label for="inputNote">备注</label>
+                    <textarea id="inputNote" placeholder="请输入备注" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modalCancel">✖️ 取消</button>
+                <button class="btn btn-primary" id="modalSave">💾 保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./app.js"></script>
+</body>
+</html>
